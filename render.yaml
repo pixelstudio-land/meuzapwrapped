@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: meuzapwrapped
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: PIX_AMOUNT
+        value: "4.90"
+      - key: MP_DEFAULT_PAYER_EMAIL
+        value: pagador@meuzapwrapped.com
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false

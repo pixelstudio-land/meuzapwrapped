@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MeuZapWrapped 2026 — Sua Retrospectiva do WhatsApp</title>
+  <meta name="description" content="Descubra quem fala mais, emojis viciados, palavras favoritas e gere seu card 9:16 estilo Retrospectiva 2026." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="desktop-stage min-h-screen text-white antialiased sm:py-6">
+
+  <!-- Container Mobile-First Absoluto: tela de celular centralizada -->
+  <div class="mobile-shell max-w-md mx-auto min-h-screen sm:min-h-[820px] sm:rounded-[38px] sm:border sm:border-white/15 sm:shadow-[0_25px_90px_-15px_rgba(0,0,0,0.85)] flex flex-col">
+
+    <!-- Banner automático para navegadores internos (Instagram / TikTok / Facebook) -->
+    <div id="webview-banner" class="hidden sticky top-0 z-50 bg-lime-300 text-zinc-950 px-4 py-3 shadow-xl">
+      <div class="flex items-center justify-between gap-2.5">
+        <p class="text-xs font-extrabold leading-tight">
+          Abra no <span id="webview-browser-name">Chrome/Safari</span> para funcionar 100%.
+          <span class="font-semibold block text-[11px] opacity-80">Toque nos 3 pontinhos (⋯) → Abrir no navegador.</span>
+        </p>
+        <button id="copy-link-btn" type="button" class="shrink-0 rounded-full bg-zinc-950 text-white text-[11px] font-bold px-3.5 py-2">
+          Copiar link
+        </button>
+      </div>
+    </div>
+
+    <main class="relative z-10 flex-1 px-5 pt-7 pb-10 flex flex-col">
+
+      <!-- Marca de topo estilo evento do ano -->
+      <header class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-[11px] font-bold tracking-wider uppercase text-lime-300 mb-4">
+          <span class="w-2 h-2 rounded-full bg-lime-400 animate-ping"></span>
+          Edição 2026 • 100% no celular
+        </div>
+
+        <h1 class="font-display text-[36px] leading-[1.02] font-black tracking-tight text-white">
+          Seu Zap teve um
+          <span class="block text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-emerald-300 to-cyan-300">
+            ano lendário.
+          </span>
+        </h1>
+        <p class="mt-2.5 text-[13px] text-white/75 font-normal leading-relaxed max-w-[300px] mx-auto">
+          Descubra quem domina o papo, seus emojis viciados e baixe o card oficial pros Stories.
+        </p>
+      </header>
+
+      <!-- MÓDULO 1: INTERFACE DE UPLOAD LIMPA -->
+      <section id="upload-section" class="space-y-5 animate-reveal">
+
+        <div id="drop-zone" class="glass-card rounded-[30px] p-5 text-center transition">
+          <div class="flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest text-fuchsia-300 mb-3">
+            <span>✨</span>
+            <span>Pronto em 5 segundos</span>
+          </div>
+
+          <!-- Botões enormes pill-shape -->
+          <div class="space-y-3">
+            <label for="chat-file-input" class="btn-shine w-full cursor-pointer rounded-full py-4 px-6 flex items-center justify-center gap-2.5 font-display font-black text-base tracking-tight">
+              <span>Selecionar arquivo do Zap</span>
+              <span class="text-lg leading-none">→</span>
+            </label>
+            <input id="chat-file-input" type="file" accept=".zip,.txt,text/plain,application/zip,application/x-zip-compressed" class="hidden" />
+
+            <button id="sample-chat-btn" type="button" class="btn-ghost w-full rounded-full py-3.5 px-6 text-sm font-semibold tracking-wide cursor-pointer">
+              Testar com exemplo
+            </button>
+          </div>
+
+          <p class="mt-4 text-[11px] text-white/60 font-normal">
+            Aceita o <strong class="text-white/90 font-semibold">.zip direto</strong> ou <strong class="text-white/90 font-semibold">.txt</strong> • Nada sai do seu aparelho 🔒
+          </p>
+
+          <div id="upload-error" class="hidden mt-4 rounded-2xl bg-rose-500/20 border border-rose-400/40 px-4 py-3 text-xs text-rose-100 font-semibold"></div>
+        </div>
+
+        <!-- Tutorial Visual compacto (3 passos iOS/Android) -->
+        <div class="glass-card rounded-[28px] p-5">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h2 class="font-display text-sm font-extrabold text-white">Como pegar sua conversa</h2>
+              <p class="text-[11px] text-white/60 font-normal">Escolha sempre <strong class="text-lime-300 font-semibold">Sem mídia</strong></p>
+            </div>
+            <div class="flex rounded-full bg-black/45 p-1 border border-white/10 w-36 shrink-0">
+              <button id="tab-ios" type="button">iPhone</button>
+              <button id="tab-android" type="button">Android</button>
+            </div>
+          </div>
+
+          <!-- Passos iOS -->
+          <div id="tutorial-ios" class="space-y-2.5">
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5">
+              <span class="w-6 h-6 rounded-full bg-lime-300 text-zinc-950 font-display font-black text-xs flex items-center justify-center shrink-0">1</span>
+              <p class="text-xs text-white/85"><strong class="text-white">Toque no nome</strong> no topo da conversa do WhatsApp.</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5">
+              <span class="w-6 h-6 rounded-full bg-fuchsia-400 text-zinc-950 font-display font-black text-xs flex items-center justify-center shrink-0">2</span>
+              <p class="text-xs text-white/85">Vá em <strong class="text-white">Exportar conversa → Sem mídia</strong>.</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5">
+              <span class="w-6 h-6 rounded-full bg-cyan-300 text-zinc-950 font-display font-black text-xs flex items-center justify-center shrink-0">3</span>
+              <p class="text-xs text-white/85">Toque em <strong class="text-white">Salvar em Arquivos</strong> e envie o <code>.zip</code>.</p>
+            </div>
+          </div>
+
+          <!-- Passos Android -->
+          <div id="tutorial-android" class="hidden space-y-2.5">
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5">
+              <span class="w-6 h-6 rounded-full bg-lime-300 text-zinc-950 font-display font-black text-xs flex items-center justify-center shrink-0">1</span>
+              <p class="text-xs text-white/85">Toque nos <strong class="text-white">3 pontinhos (⋮) → Mais</strong> dentro do papo.</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5">
+              <span class="w-6 h-6 rounded-full bg-fuchsia-400 text-zinc-950 font-display font-black text-xs flex items-center justify-center shrink-0">2</span>
+              <p class="text-xs text-white/85">Toque em <strong class="text-white">Exportar conversa → Sem mídia</strong>.</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5">
+              <span class="w-6 h-6 rounded-full bg-cyan-300 text-zinc-950 font-display font-black text-xs flex items-center justify-center shrink-0">3</span>
+              <p class="text-xs text-white/85">Salve nos Arquivos/Drive e envie o <code>.zip</code> ou <code>.txt</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOADING SUSPENSE -->
+      <section id="loading-section" class="hidden flex-1 flex flex-col items-center justify-center py-16 text-center animate-reveal">
+        <div class="w-16 h-16 rounded-full border-4 border-white/15 border-t-lime-300 border-r-fuchsia-400 spinner-ring mb-6"></div>
+        <h2 id="loading-status-text" class="font-display text-2xl font-black text-white px-4">
+          Lendo seu histórico 100% no aparelho...
+        </h2>
+        <p class="text-xs text-white/60 mt-2">Montando a sua edição 2026...</p>
+      </section>
+
+      <!-- MÓDULO 3: TEASER GRÁTIS + PAYWALL COM BLUR -->
+      <section id="teaser-section" class="hidden space-y-5 animate-reveal">
+
+        <!-- Única métrica grátis (isca com tipografia gigante) -->
+        <div class="rounded-[30px] p-6 bg-gradient-to-br from-indigo-600/45 via-fuchsia-600/35 to-lime-400/20 border border-white/20 text-center shadow-2xl relative overflow-hidden">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-lime-300 bg-black/35 px-3 py-1 rounded-full mb-3">
+            Spoiler liberado
+          </span>
+          <p class="text-xs text-white/75 font-normal">Vocês já trocaram exatamente</p>
+          <div id="teaser-total-messages" class="font-display text-[56px] leading-none font-black text-lime-300 my-2.5 tracking-tight">
+            0
+          </div>
+          <p class="font-display text-base font-extrabold text-white">mensagens de texto!</p>
+        </div>
+
+        <!-- Área bloqueada com blur (placeholders mascarados) -->
+        <div class="relative rounded-[30px] overflow-hidden border border-white/20 bg-indigo-950/60 p-4">
+          <div class="paywall-blur space-y-3" aria-hidden="true">
+            <div class="rounded-2xl bg-fuchsia-500/35 p-4 border border-white/15">
+              <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Quem falou mais</div>
+              <div class="font-display text-2xl font-black mt-1">Pessoa A • 64,2%</div>
+              <div class="text-xs text-white/80 mt-1">Puxou papo 42x • Responde em 4 min</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-cyan-500/30 p-4 border border-white/15">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Mês mais ativo</div>
+                <div class="font-display text-lg font-black mt-1">Outubro/2026</div>
+              </div>
+              <div class="rounded-2xl bg-lime-400/30 p-4 border border-white/15">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Top Emojis</div>
+                <div class="text-xl mt-1">❤️ 😂 🔥</div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-violet-500/30 p-4 border border-white/15">
+              <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Top 5 Palavras</div>
+              <div class="font-display text-sm font-extrabold mt-1">Amor • Saudade • Casa • Rolê • Café</div>
+            </div>
+          </div>
+
+          <!-- Overlay CTA Paywall -->
+          <div class="absolute inset-0 bg-gradient-to-t from-[#060318] via-[#090422]/85 to-[#0d0630]/65 flex flex-col items-center justify-center p-5 text-center">
+            <div class="w-12 h-12 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-2xl mb-3">
+              🔓
+            </div>
+            <h3 class="font-display text-xl leading-tight font-black text-white">
+              Seu card 9:16 pros Stories está pronto!
+            </h3>
+            <p class="text-xs text-white/75 font-normal mt-1.5 max-w-[260px]">
+              Veja quem manda mais, top emojis, top palavras, horário de pico e baixe a imagem oficial.
+            </p>
+
+            <button id="unlock-cta-btn" type="button" class="btn-shine cta-pulse mt-5 w-full rounded-full py-4 px-6 font-display font-black text-[15px] tracking-tight cursor-pointer">
+              Descubra o resto por apenas R$ 4,90
+            </button>
+
+            <button id="teaser-reset-btn" type="button" class="mt-4 text-xs text-white/60 hover:text-white underline cursor-pointer">
+              Trocar conversa
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 5: RESULTADO DESBLOQUEADO + CARD 9:16 -->
+      <section id="unlocked-section" class="hidden space-y-6 animate-reveal">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-lime-300">Edição 2026 liberada</span>
+            <h2 class="font-display text-2xl font-black text-white leading-tight">Sua Retrospectiva</h2>
+          </div>
+          <button id="unlocked-reset-btn" type="button" class="btn-ghost rounded-full px-4 py-2 text-xs font-semibold cursor-pointer">
+            Nova conversa
+          </button>
+        </div>
+
+        <!-- Card 9:16 primeiro para desejo imediato de postar -->
+        <div class="glass-card rounded-[30px] p-4 sm:p-5 text-center">
+          <div class="mb-3">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-fuchsia-300">Pronto para os Stories</span>
+            <h3 class="font-display text-lg font-black text-white">Personalize e poste seu card 9:16</h3>
+          </div>
+
+          <!-- Seletor de estilo inspirado nos cards do Spotify Wrapped -->
+          <div id="theme-selector" class="flex items-center justify-center gap-1.5 flex-wrap mb-3.5">
+            <button type="button" data-card-theme="noite" class="theme-pill-btn theme-pill-active rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-white/85 transition cursor-pointer">
+              Noite Neon
+            </button>
+            <button type="button" data-card-theme="menta" class="theme-pill-btn rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-white/85 transition cursor-pointer">
+              Menta Pop
+            </button>
+            <button type="button" data-card-theme="coral" class="theme-pill-btn rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-white/85 transition cursor-pointer">
+              Coral Viral
+            </button>
+            <button type="button" data-card-theme="roxo" class="theme-pill-btn rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-white/85 transition cursor-pointer">
+              Roxo Caos
+            </button>
+          </div>
+
+          <!-- Foto opcional do casal/grupo no card (100% local, como no Spotify Wrapped) -->
+          <div class="flex items-center justify-center gap-2 mb-4">
+            <label for="card-photo-input" class="btn-ghost rounded-full px-4 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+              <span>📷</span>
+              <span id="card-photo-label">Adicionar foto nossa no card</span>
+            </label>
+            <input id="card-photo-input" type="file" accept="image/*" class="hidden" />
+            <button id="remove-card-photo-btn" type="button" class="hidden rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 px-3 py-2 text-[11px] font-bold cursor-pointer">
+              Remover
+            </button>
+          </div>
+
+          <div id="story-preview-wrapper" class="flex justify-center"></div>
+
+          <button id="download-story-btn" type="button" class="btn-shine mt-5 w-full rounded-full py-4 px-6 font-display font-black text-base tracking-tight cursor-pointer">
+            Salvar imagem para Stories (PNG)
+          </button>
+        </div>
+
+        <!-- Painel editorial completo abaixo do card -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-white/60 mb-3 px-1">
+            Todos os detalhes da conversa
+          </p>
+          <div id="unlocked-metrics-grid"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL PIX (Módulo 4 - pronto para Mercado Pago) -->
+  <div id="pix-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-[30px] bg-[#11082d] border border-white/20 p-6 shadow-2xl relative animate-reveal">
+      <button id="close-pix-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm cursor-pointer">
+        ✕
+      </button>
+
+      <div class="text-center mb-4">
+        <span class="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-lime-300 bg-lime-400/15 px-3 py-1 rounded-full">
+          Liberação imediata • R$ 4,90
+        </span>
+        <h3 class="font-display text-2xl font-black text-white mt-2">Pague com Pix</h3>
+      </div>
+
+      <div id="pix-loading-state" class="py-10 text-center">
+        <div class="w-10 h-10 mx-auto rounded-full border-4 border-white/15 border-t-lime-300 spinner-ring mb-3"></div>
+        <p class="text-sm text-white/80 font-semibold">Gerando seu QR Code Pix...</p>
+      </div>
+
+      <div id="pix-ready-state" class="hidden space-y-3.5 text-center">
+        <img id="pix-qr-img" alt="QR Code Pix" class="w-48 h-48 mx-auto rounded-2xl bg-white p-2" />
+        <div class="space-y-2.5">
+          <input id="pix-copy-input" type="text" readonly class="w-full rounded-full bg-black/45 border border-white/15 px-4 py-2.5 text-xs text-white/80 font-mono" />
+          <button id="pix-copy-btn" type="button" class="btn-shine w-full rounded-full py-3.5 font-display font-black text-sm cursor-pointer">
+            Copiar Pix Copia e Cola
+          </button>
+        </div>
+        <div class="pt-1 space-y-2">
+          <p id="pix-status-badge" class="text-xs text-lime-300 font-semibold">
+            Aguardando pagamento... (verificando a cada 3s)
+          </p>
+          <button id="pix-check-now-btn" type="button" class="btn-ghost rounded-full px-4 py-2 text-[11px] font-bold cursor-pointer">
+            Já paguei, verificar agora
+          </button>
+        </div>
+      </div>
+
+      <div id="pix-error-state" class="hidden space-y-3 text-center py-3">
+        <p id="pix-error-title" class="text-sm text-amber-300 font-bold">
+          Não foi possível gerar o Pix agora.
+        </p>
+        <p id="pix-error-message" class="text-xs text-white/70"></p>
+        <button id="pix-retry-btn" type="button" class="btn-ghost rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer">
+          Tentar novamente
+        </button>
+      </div>
+
+      <button id="dev-unlock-btn" type="button" class="hidden mt-4 w-full rounded-full bg-fuchsia-500/25 hover:bg-fuchsia-500/35 border border-fuchsia-400/45 text-fuchsia-100 font-bold py-3 text-xs transition cursor-pointer">
+        [Preview Localhost sem Token] Simular Pix aprovado
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
