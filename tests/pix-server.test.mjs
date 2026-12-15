@@ -150,3 +150,37 @@ test('POST /gerar-pix creates R$ 4.90 Pix, webhook approves with valid HMAC, and
     server.close();
   }
 });
+
+test('POST /validar-cupom accepts configured FREE_COUPON_CODES case-insensitively and rejects invalid codes', async () => {
+  const pixService = createPixService({ accessToken: '' });
+  const app = createApp(pixService, { freeCoupons: 'TESTEVIP2026, AMIGOZAP' });
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, () => resolve(s));
+  });
+  const addr = server.address();
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    const okRes = await fetch(`${baseUrl}/validar-cupom`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: '  testevip2026 ' }),
+    });
+    assert.equal(okRes.status, 200);
+    const okJson = await okRes.json();
+    assert.equal(okJson.valid, true);
+    assert.equal(okJson.free, true);
+    assert.equal(okJson.discount, 100);
+
+    const badRes = await fetch(`${baseUrl}/validar-cupom`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: 'ERRADO123' }),
+    });
+    assert.equal(badRes.status, 400);
+    const badJson = await badRes.json();
+    assert.equal(badJson.valid, false);
+  } finally {
+    server.close();
+  }
+});

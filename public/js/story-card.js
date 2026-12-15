@@ -140,7 +140,7 @@ const CARD_THEMES = {
     waBg: '#bef264',
     waIcon: '#07051c',
     decorSvg: `
-      <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:1;">
+      <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:0;">
         <defs>
           <linearGradient id="stepPink" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#ff2e93"/>
@@ -155,9 +155,9 @@ const CARD_THEMES = {
         <polygon points="215,-8 350,-8 350,118 310,118 310,92 276,92 276,66 244,66 244,36 215,36" fill="url(#stepPink)" opacity="0.92"/>
         <polygon points="-10,490 95,490 95,522 132,522 132,554 170,554 170,616 -10,616" fill="url(#stepBlue)" opacity="0.45"/>
         <!-- Rabiscos neon ao redor da moldura central -->
-        <path d="M12 160 C4 128, 34 108, 46 128 C58 148, 22 172, 42 192" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" fill="none"/>
-        <path d="M124 72 C142 54, 168 62, 164 84" stroke="#bef264" stroke-width="5" stroke-linecap="round" fill="none"/>
-        <circle cx="308" cy="186" r="10" stroke="#bef264" stroke-width="4" fill="none"/>
+        <path d="M12 160 C4 128, 34 108, 46 128 C58 148, 22 172, 42 192" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.85"/>
+        <path d="M292 150 C310 132, 330 140, 324 162" stroke="#bef264" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+        <circle cx="308" cy="196" r="9" stroke="#bef264" stroke-width="3.5" fill="none" opacity="0.9"/>
       </svg>
     `,
   },
@@ -203,7 +203,7 @@ const CARD_THEMES = {
     waBg: '#25e898',
     waIcon: '#07080d',
     decorSvg: `
-      <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:1;">
+      <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:0;">
         <!-- Rabiscos orgânicos estilo imagem 3 -->
         <path d="M-8 92 C28 60, 56 112, 22 142 C-12 172, 48 194, 62 152" stroke="#facc15" stroke-width="8" stroke-linecap="round" fill="none"/>
         <path d="M274 44 C310 68, 286 122, 344 106" stroke="#ff2e93" stroke-width="8" stroke-linecap="round" fill="none"/>
@@ -254,7 +254,7 @@ const CARD_THEMES = {
     waBg: '#fef08a',
     waIcon: '#07051c',
     decorSvg: `
-      <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:1;">
+      <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:0;">
         <path d="M242 18 C275 52, 326 24, 346 66" stroke="#bef264" stroke-width="8" stroke-linecap="round" fill="none"/>
         <path d="M-8 148 C34 114, 18 192, 54 176" stroke="#22d3ee" stroke-width="7" stroke-linecap="round" fill="none"/>
         <polygon points="278,510 346,458 346,565" fill="#07051c" opacity="0.32"/>
@@ -303,7 +303,7 @@ const CARD_THEMES = {
     waBg: '#bef264',
     waIcon: '#07051c',
     decorSvg: `
-      <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:1;">
+      <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:0;">
         <!-- Corações e rabiscos estilo imagem 4 -->
         <path d="M26 78 C18 64, 4 68, 8 82 C12 96, 30 106, 32 106 C32 106, 48 92, 46 78 C44 66, 30 64, 26 78 Z" stroke="#bef264" stroke-width="3.5" fill="none"/>
         <path d="M294 128 C288 116, 276 120, 280 132 C284 144, 298 152, 300 152 C300 152, 314 140, 312 128 C310 118, 298 116, 294 128 Z" stroke="#f472b6" stroke-width="3.5" fill="none"/>
@@ -314,21 +314,117 @@ const CARD_THEMES = {
   },
 };
 
+function truncateLabel(value, maxChars = 16) {
+  const str = String(value || '').trim();
+  if (str.length <= maxChars) return str;
+  return `${str.slice(0, Math.max(1, maxChars - 1)).trimEnd()}…`;
+}
+
+function getShortFirstName(value, maxChars = 12) {
+  const str = String(value || '').trim();
+  if (!str) return 'Pessoa';
+  const first = str.split(/\s+/)[0];
+  return truncateLabel(first, maxChars);
+}
+
+function getInitials(value) {
+  const cleaned = String(value || '')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .trim();
+  if (!cleaned) return '?';
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function buildVerticalRibbonSvg(text, bgColor, textColor, height = 84, side = 'left') {
+  const radius = 16;
+  const path =
+    side === 'left'
+      ? `M ${radius},0 H 24 V ${height} H ${radius} A ${radius},${radius} 0 0 1 0,${height - radius} V ${radius} A ${radius},${radius} 0 0 1 ${radius},0 Z`
+      : `M 0,0 H ${24 - radius} A ${radius},${radius} 0 0 1 24,${radius} V ${height - radius} A ${radius},${radius} 0 0 1 ${24 - radius},${height} H 0 Z`;
+  const angle = side === 'left' ? -90 : 90;
+  const midY = height / 2;
+
+  return `
+    <div style="position:absolute;${side}:0;top:0;bottom:0;width:24px;background:${bgColor};border-radius:${side === 'left' ? '16px 0 0 16px' : '0 16px 16px 0'};pointer-events:none;z-index:2;">
+      <svg width="24" height="${height}" viewBox="0 0 24 ${height}" xmlns="http://www.w3.org/2000/svg" style="width:24px;height:${height}px;display:block;position:absolute;top:50%;left:0;margin-top:-${midY}px;">
+        <path d="${path}" fill="${bgColor}" />
+        <text
+          x="12"
+          y="${midY}"
+          fill="${textColor}"
+          font-family="Outfit, sans-serif"
+          font-size="7"
+          font-weight="900"
+          letter-spacing="1.05"
+          text-anchor="middle"
+          dominant-baseline="central"
+          transform="rotate(${angle} 12 ${midY})"
+        >${escapeHtml(text)}</text>
+      </svg>
+    </div>
+  `;
+}
+
+function buildAvatarCircleHtml({ photoUrl, name, size, bgGradient, borderColor, textColor, zIndex = 1, marginLeft = 0 }) {
+  const baseStyle = `
+    width: ${size}px;
+    height: ${size}px;
+    border-radius: 50%;
+    border: 3px solid ${borderColor};
+    box-sizing: border-box;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.42);
+    position: relative;
+    z-index: ${zIndex};
+    flex-shrink: 0;
+    ${marginLeft ? `margin-left: ${marginLeft}px;` : ''}
+  `;
+
+  if (photoUrl) {
+    return `<img src="${photoUrl}" alt="${escapeHtml(name)}" style="${baseStyle} object-fit: cover; display: block;" />`;
+  }
+
+  const initials = escapeHtml(getInitials(name));
+  const fontSize = Math.round(size * 0.34);
+  return `
+    <div style="${baseStyle} background: ${bgGradient}; display: flex; align-items: center; justify-content: center; text-align: center;">
+      <span class="h2c-shift-avatar" style="font-family: 'Outfit', sans-serif; font-size: ${fontSize}px; font-weight: 900; color: ${textColor}; letter-spacing: 0.02em; line-height: 1; display: block;">
+        ${initials}
+      </span>
+    </div>
+  `;
+}
+
 /**
- * Gera os cards editoriais da tela web + o Card 9:16 oficial com Twemoji e foto opcional.
+ * Gera os cards editoriais da tela web + o Card 9:16 oficial com Twemoji e avatares/fotos opcionais.
  */
 export function renderUnlockedWrapped(
   stats,
-  { webContainer, storyCardContainer, theme = 'noite', photoDataUrl = null }
+  {
+    webContainer,
+    storyCardContainer,
+    theme = 'noite',
+    photoDataUrl = null,
+    photo1DataUrl = null,
+    photo2DataUrl = null,
+  }
 ) {
   const palette = CARD_THEMES[theme] || CARD_THEMES.noite;
   const topSender = stats.topSender;
   const secondSender = stats.participants[1] || null;
   const domain = getDisplayDomain();
 
+  const shortTopName = getShortFirstName(topSender.name, 12);
+  const shortSecondName = secondSender ? truncateLabel(secondSender.name, 14) : '';
+  const extraCount = stats.participantsCount > 2 ? ` +${stats.participantsCount - 2}` : '';
+  const headerNamesText = secondSender
+    ? `${topSender.name} & ${secondSender.name}${extraCount}`
+    : topSender.name;
   const subtitleNames = secondSender
-    ? `${renderTwemojiHtml(topSender.name)} & ${renderTwemojiHtml(secondSender.name)}`
-    : renderTwemojiHtml(topSender.name);
+    ? `${renderTwemojiHtml(truncateLabel(topSender.name, 18))} &amp; ${renderTwemojiHtml(shortSecondName)}${escapeHtml(extraCount)}`
+    : renderTwemojiHtml(truncateLabel(topSender.name, 26));
+  const headerFontSize = headerNamesText.length > 26 ? 13 : headerNamesText.length > 20 ? 14 : 15.5;
 
   // --- PAINEL WEB COMPLETO ---
   const participantsWebHtml = stats.participants
@@ -504,121 +600,138 @@ export function renderUnlockedWrapped(
   const storyEmojisBlock =
     stats.topEmojis.length > 0
       ? `
-        <div style="display: flex; align-items: flex-end; gap: 6px; margin-top: 6px;">
+        <div style="margin-top: 7px; font-size: 0; line-height: 1;">
           ${
             e1
-              ? `<div style="background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; border-radius: 14px; padding: 6px 10px; display: flex; align-items: center; gap: 6px; box-shadow: 0 6px 14px rgba(0,0,0,0.28);">
-                  <span style="font-size: 26px; line-height: 1; display: inline-flex; align-items: center;">${renderTwemojiHtml(e1.emoji)}</span>
-                  <span style="font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 900; color: #bef264;">${formatNumber(e1.count)}x</span>
-                </div>`
+              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; border-radius: 13px; padding: 6px 10px 6px 10px; margin-right: 6px; box-shadow: 0 6px 14px rgba(0,0,0,0.28); line-height: 1;">
+                  <span style="display: inline-block; vertical-align: middle; font-size: 22px; line-height: 1;">${renderTwemojiHtml(e1.emoji)}</span>
+                  <span class="h2c-shift-sm" style="display: inline-block; vertical-align: middle; font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 900; color: #bef264; margin-left: 5px; line-height: 1;">${formatNumber(e1.count)}x</span>
+                </span>`
               : ''
           }
           ${
             e2
-              ? `<div style="background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; opacity: 0.92; border-radius: 12px; padding: 5px 8px; display: flex; align-items: center; gap: 4px;">
-                  <span style="font-size: 19px; line-height: 1; display: inline-flex; align-items: center;">${renderTwemojiHtml(e2.emoji)}</span>
-                  <span style="font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 800;">${formatNumber(e2.count)}</span>
-                </div>`
+              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; opacity: 0.94; border-radius: 11px; padding: 6px 8px 6px 8px; margin-right: 6px; line-height: 1;">
+                  <span style="display: inline-block; vertical-align: middle; font-size: 17px; line-height: 1;">${renderTwemojiHtml(e2.emoji)}</span>
+                  <span class="h2c-shift-sm" style="display: inline-block; vertical-align: middle; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 800; margin-left: 4px; line-height: 1;">${formatNumber(e2.count)}</span>
+                </span>`
               : ''
           }
           ${
             e3
-              ? `<div style="background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; opacity: 0.85; border-radius: 12px; padding: 5px 8px; display: flex; align-items: center; gap: 4px;">
-                  <span style="font-size: 17px; line-height: 1; display: inline-flex; align-items: center;">${renderTwemojiHtml(e3.emoji)}</span>
-                  <span style="font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 800;">${formatNumber(e3.count)}</span>
-                </div>`
+              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; opacity: 0.88; border-radius: 11px; padding: 6px 8px 6px 8px; line-height: 1;">
+                  <span style="display: inline-block; vertical-align: middle; font-size: 16px; line-height: 1;">${renderTwemojiHtml(e3.emoji)}</span>
+                  <span class="h2c-shift-sm" style="display: inline-block; vertical-align: middle; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 800; margin-left: 4px; line-height: 1;">${formatNumber(e3.count)}</span>
+                </span>`
               : ''
           }
         </div>
       `
-      : `<div style="font-size: 11px; font-weight: 700; color: ${palette.emojiCardText}; margin-top: 4px;">Sem emojis nesta conversa</div>`;
+      : `<div style="font-size: 11px; font-weight: 700; color: ${palette.emojiCardText}; margin-top: 6px;">Sem emojis nesta conversa</div>`;
 
-  // --- TOP 5 PALAVRAS EM PÍLULAS ASSIMÉTRICAS ---
+  // --- TOP 5 PALAVRAS EM PÍLULAS SEGURAS PARA HTML2CANVAS (inline-block + line-height folgado) ---
   const storyWordsPills =
     stats.topWords.length > 0
       ? stats.topWords
           .map((w, idx) => {
+            const safeWord = escapeHtml(truncateLabel(w.word, 14));
             if (idx === 0) {
-              return `<span style="display: inline-flex; align-items: center; gap: 5px; background: ${palette.pill1Bg}; color: ${palette.pill1Text}; border-radius: 999px; padding: 4px 10px; font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 900; text-transform: uppercase;">1. ${escapeHtml(w.word)} <span style="font-size: 10px; opacity: 0.78;">${formatNumber(w.count)}</span></span>`;
+              return `<span style="display: inline-block; vertical-align: middle; background: ${palette.pill1Bg}; color: ${palette.pill1Text}; border-radius: 999px; padding: 5px 10px 6px 10px; margin: 0 5px 5px 0; font-family: 'Outfit', sans-serif; font-size: 11.5px; font-weight: 900; text-transform: uppercase; line-height: 1.15;"><span class="h2c-shift-pill" style="display:inline-block;">1. ${safeWord} <span style="font-size: 9.5px; opacity: 0.8;">${formatNumber(w.count)}</span></span></span>`;
             }
             if (idx === 1) {
-              return `<span style="display: inline-flex; align-items: center; gap: 4px; background: ${palette.pill2Bg}; color: ${palette.pill2Text}; border-radius: 999px; padding: 4px 9px; font-family: 'Outfit', sans-serif; font-size: 11.5px; font-weight: 900; text-transform: uppercase;">2. ${escapeHtml(w.word)}</span>`;
+              return `<span style="display: inline-block; vertical-align: middle; background: ${palette.pill2Bg}; color: ${palette.pill2Text}; border-radius: 999px; padding: 5px 9px 6px 9px; margin: 0 5px 5px 0; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 900; text-transform: uppercase; line-height: 1.15;"><span class="h2c-shift-pill" style="display:inline-block;">2. ${safeWord}</span></span>`;
             }
             if (idx === 2) {
-              return `<span style="display: inline-flex; align-items: center; gap: 4px; background: ${palette.pill3Bg}; color: ${palette.pill3Text}; border-radius: 999px; padding: 4px 9px; font-family: 'Outfit', sans-serif; font-size: 11.5px; font-weight: 900; text-transform: uppercase;">3. ${escapeHtml(w.word)}</span>`;
+              return `<span style="display: inline-block; vertical-align: middle; background: ${palette.pill3Bg}; color: ${palette.pill3Text}; border-radius: 999px; padding: 5px 9px 6px 9px; margin: 0 5px 5px 0; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 900; text-transform: uppercase; line-height: 1.15;"><span class="h2c-shift-pill" style="display:inline-block;">3. ${safeWord}</span></span>`;
             }
-            return `<span style="display: inline-flex; align-items: center; background: ${palette.pillRestBg}; color: ${palette.pillRestText}; border-radius: 999px; padding: 3px 8px; font-family: 'Outfit', sans-serif; font-size: 10.5px; font-weight: 800;">${idx + 1}. ${escapeHtml(w.word)}</span>`;
+            return `<span style="display: inline-block; vertical-align: middle; background: ${palette.pillRestBg}; color: ${palette.pillRestText}; border-radius: 999px; padding: 5px 9px 6px 9px; margin: 0 5px 5px 0; font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 800; line-height: 1.15;"><span class="h2c-shift-pill" style="display:inline-block;">${idx + 1}. ${safeWord}</span></span>`;
           })
           .join('')
       : `<span style="font-size: 11px; color: ${palette.pillRestText};">Poucas palavras recorrentes</span>`;
 
-  // --- QUADRADO CENTRAL (FOTO DO USUÁRIO OU ARTE EDITORIAL ESTILO SPOTIFY) ---
-  const centerpieceSquareHtml = photoDataUrl
-    ? `<img src="${photoDataUrl}" alt="Foto da conversa" style="width: 90px; height: 90px; border-radius: 18px; border: 2.5px solid ${palette.frameBorder}; display: block; box-shadow: 0 12px 26px rgba(0,0,0,0.4);" />`
-    : `<div style="
-        width: 90px;
-        height: 90px;
-        border-radius: 18px;
-        background: ${palette.frameBg};
-        border: 2.5px solid ${palette.frameBorder};
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 12px 26px rgba(0,0,0,0.4);
-      ">
-        <div style="font-size: 35px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;">
-          ${e1 ? renderTwemojiHtml(e1.emoji) : renderTwemojiHtml('💬')}
-        </div>
-        <div style="font-family: 'Outfit', sans-serif; font-size: 9.5px; font-weight: 900; letter-spacing: 0.12em; color: #bef264; margin-top: 5px;">
-          ZAP 2026
-        </div>
-      </div>`;
+  // --- BLOCO DE AVATARES (DUAS FOTOS / INICIAIS AUTOMÁTICAS ESTILO SPOTIFY BLEND) ---
+  let centerpieceHtml = '';
+  if (photoDataUrl && !photo1DataUrl && !photo2DataUrl) {
+    centerpieceHtml = `<img src="${photoDataUrl}" alt="Foto da conversa" style="width: 86px; height: 86px; border-radius: 18px; border: 2.5px solid ${palette.frameBorder}; display: block; box-shadow: 0 12px 26px rgba(0,0,0,0.4);" />`;
+  } else if (secondSender) {
+    const av1 = buildAvatarCircleHtml({
+      photoUrl: photo1DataUrl,
+      name: topSender.name,
+      size: 56,
+      bgGradient: 'linear-gradient(135deg, #bef264 0%, #10b981 100%)',
+      borderColor: palette.frameBorder,
+      textColor: '#07051c',
+      zIndex: 2,
+    });
+    const av2 = buildAvatarCircleHtml({
+      photoUrl: photo2DataUrl,
+      name: secondSender.name,
+      size: 56,
+      bgGradient: 'linear-gradient(135deg, #f472b6 0%, #7c3aed 100%)',
+      borderColor: '#ffffff',
+      textColor: '#ffffff',
+      zIndex: 1,
+      marginLeft: -12,
+    });
+    centerpieceHtml = `
+      <div style="display: flex; align-items: center; padding: 2px 0;">
+        ${av1}
+        ${av2}
+      </div>
+    `;
+  } else {
+    centerpieceHtml = buildAvatarCircleHtml({
+      photoUrl: photo1DataUrl,
+      name: topSender.name,
+      size: 74,
+      bgGradient: 'linear-gradient(135deg, #bef264 0%, #22d3ee 100%)',
+      borderColor: palette.frameBorder,
+      textColor: '#07051c',
+      zIndex: 2,
+    });
+  }
 
-  // --- FAIXA COMPACTA DE FIGURINHAS & PODCASTER NO CARD 9:16 ---
+  // --- FAIXA COMPACTA DE FIGURINHAS & PODCASTER NO CARD 9:16 (ZERO overflow:hidden!) ---
+  const stickerNameText = mediaStats.stickerChampion
+    ? `${renderTwemojiHtml(getShortFirstName(mediaStats.stickerChampion.name, 11))} (${formatNumber(mediaStats.stickerChampion.count)})`
+    : '0 enviadas';
+  const audioNameText = mediaStats.audioChampion
+    ? `${renderTwemojiHtml(getShortFirstName(mediaStats.audioChampion.name, 11))} (${formatNumber(mediaStats.audioChampion.count)})`
+    : '0 áudios';
+
   let storyMediaStripHtml = '';
   if (mediaStats.stickerChampion || mediaStats.audioChampion) {
     storyMediaStripHtml = `
       <div style="position: relative; z-index: 2; display: flex; gap: 8px;">
-        <div style="flex: 1; min-width: 0; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 6px 10px;">
-          <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.1em; color: #fde047; font-weight: 800; display: flex; align-items: center; gap: 3px;">
-            <span style="display:inline-flex; align-items:center;">${renderTwemojiHtml('🎨')}</span>
-            <span>FIGURINHAS</span>
+        <div style="flex: 1; min-width: 0; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 8px 10px 9px 10px;">
+          <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.1em; color: #fde047; font-weight: 800; line-height: 1.3;">
+            <span style="display: inline-block; vertical-align: middle; margin-right: 3px;">${renderTwemojiHtml('🎨')}</span>
+            <span style="display: inline-block; vertical-align: middle;">FIGURINHAS</span>
           </div>
-          <div style="font-family: 'Outfit', sans-serif; font-size: 11.5px; font-weight: 900; color: #ffffff; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            ${
-              mediaStats.stickerChampion
-                ? `${renderTwemojiHtml(mediaStats.stickerChampion.name)} (${formatNumber(mediaStats.stickerChampion.count)})`
-                : '0 enviadas'
-            }
+          <div style="font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 900; color: #ffffff; margin-top: 2px; line-height: 1.28;">
+            ${stickerNameText}
           </div>
         </div>
-        <div style="flex: 1; min-width: 0; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 6px 10px;">
-          <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.1em; color: #86efac; font-weight: 800; display: flex; align-items: center; gap: 3px;">
-            <span style="display:inline-flex; align-items:center;">${renderTwemojiHtml('🎙️')}</span>
-            <span>PODCASTER</span>
+        <div style="flex: 1; min-width: 0; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 8px 10px 9px 10px;">
+          <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.1em; color: #86efac; font-weight: 800; line-height: 1.3;">
+            <span style="display: inline-block; vertical-align: middle; margin-right: 3px;">${renderTwemojiHtml('🎙️')}</span>
+            <span style="display: inline-block; vertical-align: middle;">PODCASTER</span>
           </div>
-          <div style="font-family: 'Outfit', sans-serif; font-size: 11.5px; font-weight: 900; color: #ffffff; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            ${
-              mediaStats.audioChampion
-                ? `${renderTwemojiHtml(mediaStats.audioChampion.name)} (${formatNumber(mediaStats.audioChampion.count)})`
-                : '0 áudios'
-            }
+          <div style="font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 900; color: #ffffff; margin-top: 2px; line-height: 1.28;">
+            ${audioNameText}
           </div>
         </div>
       </div>
     `;
   } else if (mediaStats.mediaChampion) {
     storyMediaStripHtml = `
-      <div style="position: relative; z-index: 2; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 6px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-        <span style="font-size: 8px; text-transform: uppercase; letter-spacing: 0.1em; color: #fde047; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;">
-          <span style="display:inline-flex; align-items:center;">${renderTwemojiHtml('📸')}</span>
-          <span>REI DAS MÍDIAS</span>
+      <div style="position: relative; z-index: 2; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 8px 12px 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+        <span style="font-size: 8px; text-transform: uppercase; letter-spacing: 0.1em; color: #fde047; font-weight: 800; line-height: 1.3;">
+          <span style="display: inline-block; vertical-align: middle; margin-right: 3px;">${renderTwemojiHtml('📸')}</span>
+          <span style="display: inline-block; vertical-align: middle;">REI DAS MÍDIAS</span>
         </span>
-        <span style="font-family: 'Outfit', sans-serif; font-size: 11.5px; font-weight: 900; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-          ${renderTwemojiHtml(mediaStats.mediaChampion.name)} (${formatNumber(mediaStats.mediaChampion.count)})
+        <span style="font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 900; color: #ffffff; line-height: 1.28;">
+          ${renderTwemojiHtml(getShortFirstName(mediaStats.mediaChampion.name, 14))} (${formatNumber(mediaStats.mediaChampion.count)})
         </span>
       </div>
     `;
@@ -631,7 +744,7 @@ export function renderUnlockedWrapped(
       height: 608px;
       background: ${palette.canvasBg};
       color: ${palette.textMain};
-      padding: 14px 16px 13px 16px;
+      padding: 16px 16px 14px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -648,125 +761,84 @@ export function renderUnlockedWrapped(
       <!-- Cabeçalho Editorial -->
       <div style="position: relative; z-index: 2;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-family: 'Outfit', sans-serif; font-size: 9.5px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: ${palette.badgeText}; background: ${palette.badgeBg}; padding: 4px 10px; border-radius: 999px;">
-            WRAPPED 2026
+          <span style="display: inline-block; font-family: 'Outfit', sans-serif; font-size: 9px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: ${palette.badgeText}; background: ${palette.badgeBg}; padding: 5px 11px 6px 11px; border-radius: 999px; line-height: 1.15;">
+            <span class="h2c-shift-pill" style="display:inline-block;">WRAPPED 2026</span>
           </span>
-          <span style="font-size: 9.5px; font-weight: 700; color: ${palette.textMuted};">
+          <span style="font-size: 9.5px; font-weight: 700; color: ${palette.textMuted}; line-height: 1.2;">
             ${escapeHtml(stats.dateRange.start)} – ${escapeHtml(stats.dateRange.end)}
           </span>
         </div>
 
-        <div style="font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 900; color: ${palette.textMain}; margin-top: 7px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-          ${subtitleNames}${stats.participantsCount > 2 ? ` +${stats.participantsCount - 2}` : ''}
+        <div style="font-family: 'Outfit', sans-serif; font-size: ${headerFontSize}px; font-weight: 900; color: ${palette.textMain}; margin-top: 9px; line-height: 1.28; padding-bottom: 1px;">
+          ${subtitleNames}
         </div>
       </div>
 
-      <!-- Hero Centerpiece (Foto/Arte Quadrada + Número Gigante) -->
-      <div style="position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; margin: 2px 0;">
+      <!-- Hero Centerpiece (Avatares Duplos / Foto + Número Gigante) -->
+      <div style="position: relative; z-index: 2; display: flex; align-items: center; gap: 11px;">
         <div style="flex-shrink: 0;">
-          ${centerpieceSquareHtml}
+          ${centerpieceHtml}
         </div>
         <div style="flex: 1; min-width: 0;">
-          <div style="font-size: 9px; text-transform: uppercase; letter-spacing: 0.15em; color: ${palette.textMuted}; font-weight: 800;">
+          <div style="font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.14em; color: ${palette.textMuted}; font-weight: 800; line-height: 1.25;">
             TOTAL DE MENSAGENS
           </div>
-          <div style="font-family: 'Outfit', sans-serif; font-size: 37px; line-height: 0.94; font-weight: 900; color: ${palette.heroNumberColor}; margin: 3px 0 6px 0; letter-spacing: -0.025em;">
+          <div style="font-family: 'Outfit', sans-serif; font-size: 34px; line-height: 1.08; font-weight: 900; color: ${palette.heroNumberColor}; margin: 2px 0 6px 0; letter-spacing: -0.025em;">
             ${formatNumber(stats.totalMessages)}
           </div>
-          <div style="display: inline-flex; align-items: center; gap: 4px; background: ${palette.dominanceBg}; color: ${palette.dominanceText}; border-radius: 999px; padding: 4px 9px; font-family: 'Outfit', sans-serif; font-size: 10.5px; font-weight: 900; max-width: 100%; overflow: hidden; white-space: nowrap;">
-            <span style="display:inline-flex; align-items:center;">${renderTwemojiHtml('🏆')}</span>
-            <span style="overflow:hidden; text-overflow:ellipsis;">${renderTwemojiHtml(topSender.name)} (${topSender.percentage}%)</span>
+          <div style="display: inline-block; background: ${palette.dominanceBg}; color: ${palette.dominanceText}; border-radius: 999px; padding: 5px 11px 6px 11px; font-family: 'Outfit', sans-serif; font-size: 10.5px; font-weight: 900; line-height: 1.15;">
+            <span style="display: inline-block; vertical-align: middle; margin-right: 4px; line-height: 1;">${renderTwemojiHtml('🏆')}</span><span class="h2c-shift-pill" style="display: inline-block; vertical-align: middle;">${renderTwemojiHtml(shortTopName)} (${topSender.percentage}%)</span>
           </div>
         </div>
       </div>
 
-      <!-- Cards Flutuantes Assimétricos com Fita Lateral 90° -->
-      <div style="position: relative; z-index: 2; padding-top: 2px;">
+      <!-- Cards Flutuantes Assimétricos com Fita Lateral SVG (nunca corta no html2canvas!) -->
+      <div style="position: relative; z-index: 2;">
 
         <!-- Card Flutuante 1: Pódio Top 3 Emojis (Twemoji) -->
         <div style="
           position: relative;
           background: ${palette.emojiCardBg};
           color: ${palette.emojiCardText};
-          border-radius: 20px;
-          padding: 10px 12px 11px 31px;
-          width: 93%;
-          transform: rotate(-2deg);
-          box-shadow: 0 12px 26px rgba(0,0,0,0.34);
+          border-radius: 16px;
+          padding: 10px 12px 12px 32px;
+          width: 95%;
+          transform: rotate(-1.5deg);
+          box-shadow: 0 10px 22px rgba(0,0,0,0.3);
           z-index: 3;
+          min-height: 74px;
+          box-sizing: border-box;
         ">
-          <div style="
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 24px;
-            background: ${palette.emojiRibbonBg};
-            border-radius: 20px 0 0 20px;
-            overflow: hidden;
-          ">
-            <span style="
-              position: absolute;
-              left: 50%;
-              top: 50%;
-              font-family: 'Outfit', sans-serif;
-              font-size: 7.5px;
-              font-weight: 900;
-              letter-spacing: 0.14em;
-              color: ${palette.emojiRibbonText};
-              white-space: nowrap;
-              transform: translate(-50%, -50%) rotate(-90deg);
-            ">RETROSPECTIVA 2026</span>
-          </div>
+          ${buildVerticalRibbonSvg('RETRO 2026', palette.emojiRibbonBg, palette.emojiRibbonText, 76, 'left')}
 
-          <div style="font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.8;">
+          <div style="font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.84; line-height: 1.25;">
             TOP 3 EMOJIS VICIADOS
           </div>
           ${storyEmojisBlock}
         </div>
 
-        <!-- Card Flutuante 2: Top 5 Palavras Sobreposto -->
+        <!-- Card Flutuante 2: Top 5 Palavras (com folga real sem cobrir o card acima) -->
         <div style="
           position: relative;
           background: ${palette.wordsCardBg};
           border: 1.5px solid ${palette.wordsCardBorder};
-          border-radius: 20px;
-          padding: 11px 31px 11px 13px;
-          width: 95%;
+          border-radius: 16px;
+          padding: 10px 32px 8px 13px;
+          width: 96%;
           margin-left: auto;
-          margin-top: -7px;
-          transform: rotate(1.5deg);
-          box-shadow: 0 14px 28px rgba(0,0,0,0.42);
+          margin-top: 8px;
+          transform: rotate(1.1deg);
+          box-shadow: 0 12px 24px rgba(0,0,0,0.38);
           z-index: 4;
+          min-height: 86px;
+          box-sizing: border-box;
         ">
-          <div style="
-            position: absolute;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: 24px;
-            background: ${palette.wordsRibbonBg};
-            border-radius: 0 20px 20px 0;
-            overflow: hidden;
-          ">
-            <span style="
-              position: absolute;
-              left: 50%;
-              top: 50%;
-              font-family: 'Outfit', sans-serif;
-              font-size: 7.5px;
-              font-weight: 900;
-              letter-spacing: 0.14em;
-              color: ${palette.wordsRibbonText};
-              white-space: nowrap;
-              transform: translate(-50%, -50%) rotate(90deg);
-            ">TOP PALAVRAS</span>
-          </div>
+          ${buildVerticalRibbonSvg('TOP PALAVRAS', palette.wordsRibbonBg, palette.wordsRibbonText, 92, 'right')}
 
-          <div style="font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.13em; color: ${palette.wordsTitleColor}; margin-bottom: 6px;">
+          <div style="font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.13em; color: ${palette.wordsTitleColor}; margin-bottom: 6px; line-height: 1.25;">
             ASSUNTOS QUE BOMBARAM
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 4.5px; align-items: center;">
+          <div style="font-size: 0; line-height: 1;">
             ${storyWordsPills}
           </div>
         </div>
@@ -774,17 +846,17 @@ export function renderUnlockedWrapped(
 
       <!-- Métricas de Mês + Pico -->
       <div style="position: relative; z-index: 2; display: flex; gap: 8px;">
-        <div style="flex: 1; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 7px 10px;">
-          <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.12em; color: ${palette.statLabel1}; font-weight: 800;">MÊS NO AUGE</div>
-          <div style="font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 900; color: #ffffff; margin-top: 2px;">${escapeHtml(stats.mostActiveMonth.label)}</div>
-          <div style="font-size: 9px; color: rgba(255,255,255,0.75);">${formatNumber(stats.mostActiveMonth.count)} msgs</div>
+        <div style="flex: 1; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 8px 10px 9px 10px;">
+          <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.12em; color: ${palette.statLabel1}; font-weight: 800; line-height: 1.25;">MÊS NO AUGE</div>
+          <div style="font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 900; color: #ffffff; margin-top: 2px; line-height: 1.25;">${escapeHtml(stats.mostActiveMonth.label)}</div>
+          <div style="font-size: 9px; color: rgba(255,255,255,0.78); margin-top: 1px; line-height: 1.25;">${formatNumber(stats.mostActiveMonth.count)} msgs</div>
         </div>
-        <div style="flex: 1; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 7px 10px;">
-          <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.12em; color: ${palette.statLabel2}; font-weight: 800;">HORA DO PICO</div>
-          <div style="font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 900; color: #ffffff; margin-top: 2px;">${escapeHtml(stats.peakDayAndHour.combo.dayShortLabel)} às ${escapeHtml(stats.peakDayAndHour.combo.hourLabel)}</div>
-          <div style="font-size: 9px; color: rgba(255,255,255,0.75); display: flex; align-items: center; gap: 3px;">
-            <span>Streak ${stats.dateRange.longestStreakDays} dias</span>
-            <span style="display:inline-flex; align-items:center;">${renderTwemojiHtml('🔥')}</span>
+        <div style="flex: 1; background: ${palette.statBg}; border: 1px solid ${palette.statBorder}; border-radius: 14px; padding: 8px 10px 9px 10px;">
+          <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.12em; color: ${palette.statLabel2}; font-weight: 800; line-height: 1.25;">HORA DO PICO</div>
+          <div style="font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 900; color: #ffffff; margin-top: 2px; line-height: 1.25;">${escapeHtml(stats.peakDayAndHour.combo.dayShortLabel)} às ${escapeHtml(stats.peakDayAndHour.combo.hourLabel)}</div>
+          <div style="font-size: 9px; color: rgba(255,255,255,0.78); margin-top: 2px; line-height: 1.3;">
+            <span style="display: inline-block; vertical-align: middle;">Streak ${stats.dateRange.longestStreakDays} dias</span>
+            <span style="display: inline-block; vertical-align: -1px; margin-left: 2px;">${renderTwemojiHtml('🔥')}</span>
           </div>
         </div>
       </div>
@@ -798,20 +870,20 @@ export function renderUnlockedWrapped(
         background: ${palette.footerBg};
         border: 1.5px solid ${palette.footerBorder};
         border-radius: 999px;
-        padding: 8px 14px;
+        padding: 9px 14px 10px 14px;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 9px;
       ">
-        ${getWhatsappIconSvg(23, palette.waBg, palette.waIcon)}
-        <div style="display: flex; flex-direction: column; line-height: 1;">
-          <span style="font-size: 7.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: ${palette.footerSub}; margin-bottom: 2px;">
+        ${getWhatsappIconSvg(24, palette.waBg, palette.waIcon)}
+        <div style="display: block; line-height: 1.2;">
+          <div style="font-size: 7.2px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: ${palette.footerSub}; line-height: 1.2;">
             FAÇA O SEU AGORA
-          </span>
-          <span style="font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 900; letter-spacing: 0.06em; color: ${palette.footerBrand};">
+          </div>
+          <div style="font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 900; letter-spacing: 0.05em; color: ${palette.footerBrand}; line-height: 1.2;">
             ${escapeHtml(domain)}
-          </span>
+          </div>
         </div>
       </div>
 
@@ -873,6 +945,42 @@ export async function exportStoryCardAsPng(cardElement) {
     allowTaint: true,
     backgroundColor: null,
     logging: false,
+    onclone(clonedDoc) {
+      // Corrige preflight do Tailwind e compensa o deslocamento vertical de baseline do html2canvas na fonte Outfit
+      const styleFix = clonedDoc.createElement('style');
+      styleFix.textContent = `
+        #story-export-card img.emoji {
+          display: inline-block !important;
+          vertical-align: -0.12em !important;
+        }
+        #story-export-card * {
+          box-sizing: border-box !important;
+        }
+        #story-export-card > svg {
+          z-index: 0 !important;
+        }
+        #story-export-card > div {
+          position: relative !important;
+          z-index: 5 !important;
+        }
+        #story-export-card .h2c-shift-avatar {
+          position: relative !important;
+          top: -6px !important;
+        }
+        #story-export-card .h2c-shift-pill {
+          position: relative !important;
+          top: -3px !important;
+        }
+        #story-export-card .h2c-shift-pill img.emoji {
+          vertical-align: -0.05em !important;
+        }
+        #story-export-card .h2c-shift-sm {
+          position: relative !important;
+          top: -2px !important;
+        }
+      `;
+      clonedDoc.head.appendChild(styleFix);
+    },
   });
 
   const dataUrl = canvas.toDataURL('image/png');

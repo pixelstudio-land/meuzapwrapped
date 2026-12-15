@@ -44,13 +44,17 @@ test('renderUnlockedWrapped builds 9:16 card with themes, rotated ribbons, and M
     });
 
     assert.match(storyCardContainer.innerHTML, /id="story-export-card"/);
-    assert.match(storyCardContainer.innerHTML, /RETROSPECTIVA 2026/);
+    assert.match(storyCardContainer.innerHTML, /RETRO 2026/);
     assert.match(storyCardContainer.innerHTML, /TOP PALAVRAS/);
     assert.match(storyCardContainer.innerHTML, /FIGURINHAS/);
     assert.match(storyCardContainer.innerHTML, /PODCASTER/);
     assert.match(storyCardContainer.innerHTML, /MEUZAPWRAPPED\.COM/);
     assert.match(storyCardContainer.innerHTML, /data:image\/jpeg;base64,abc123/);
   }
+
+  // Avatares duplos com iniciais automáticas quando não há fotos enviadas
+  renderUnlockedWrapped(stats, { webContainer, storyCardContainer, theme: 'coral' });
+  assert.match(storyCardContainer.innerHTML, /<svg/);
 
   // Fallback Android (<Mídia omitida> sem diferenciação de figurinha/áudio)
   const androidOnlyStats = parseWhatsAppChat(

@@ -15,7 +15,8 @@ const state = {
   paymentId: null,
   pollTimer: null,
   cardTheme: 'noite',
-  cardPhotoDataUrl: null,
+  cardPhoto1DataUrl: null,
+  cardPhoto2DataUrl: null,
   isDevLocalhost:
     window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1',
 };
@@ -57,14 +58,21 @@ const els = {
   pixQrImg: document.getElementById('pix-qr-img'),
   pixCopyInput: document.getElementById('pix-copy-input'),
   pixCopyBtn: document.getElementById('pix-copy-btn'),
+  couponToggleBtn: document.getElementById('coupon-toggle-btn'),
+  couponForm: document.getElementById('coupon-form'),
+  couponCodeInput: document.getElementById('coupon-code-input'),
+  couponApplyBtn: document.getElementById('coupon-apply-btn'),
+  couponFeedback: document.getElementById('coupon-feedback'),
   devUnlockBtn: document.getElementById('dev-unlock-btn'),
 
   unlockedSection: document.getElementById('unlocked-section'),
   unlockedMetricsGrid: document.getElementById('unlocked-metrics-grid'),
   storyPreviewWrapper: document.getElementById('story-preview-wrapper'),
   themeButtons: document.querySelectorAll('.theme-pill-btn'),
-  cardPhotoInput: document.getElementById('card-photo-input'),
-  cardPhotoLabel: document.getElementById('card-photo-label'),
+  cardPhotoInput1: document.getElementById('card-photo-input-1'),
+  cardPhotoLabel1: document.getElementById('card-photo-label-1'),
+  cardPhotoInput2: document.getElementById('card-photo-input-2'),
+  cardPhotoLabel2: document.getElementById('card-photo-label-2'),
   removeCardPhotoBtn: document.getElementById('remove-card-photo-btn'),
   downloadStoryBtn: document.getElementById('download-story-btn'),
   unlockedResetBtn: document.getElementById('unlocked-reset-btn'),
@@ -193,13 +201,49 @@ function closePixModal() {
   els.pixModal.classList.add('hidden');
 }
 
+function shortButtonName(name, fallback) {
+  const clean = String(name || '').trim();
+  if (!clean) return fallback;
+  const first = clean.split(/\s+/)[0];
+  return first.length > 10 ? `${first.slice(0, 9)}…` : first;
+}
+
+function updatePhotoButtonsUi() {
+  const p1 = state.stats?.participants?.[0]?.name;
+  const p2 = state.stats?.participants?.[1]?.name;
+  if (els.cardPhotoLabel1) {
+    const label1 = shortButtonName(p1, 'pessoa 1');
+    els.cardPhotoLabel1.textContent = state.cardPhoto1DataUrl
+      ? `Trocar foto (${label1})`
+      : `Foto de ${label1}`;
+  }
+  const slot2Label = els.cardPhotoInput2?.closest('div')?.querySelector('label[for="card-photo-input-2"]');
+  if (slot2Label) {
+    slot2Label.classList.toggle('hidden', !p2);
+  }
+  if (els.cardPhotoLabel2 && p2) {
+    const label2 = shortButtonName(p2, 'pessoa 2');
+    els.cardPhotoLabel2.textContent = state.cardPhoto2DataUrl
+      ? `Trocar foto (${label2})`
+      : `Foto de ${label2}`;
+  }
+  if (els.removeCardPhotoBtn) {
+    els.removeCardPhotoBtn.classList.toggle(
+      'hidden',
+      !state.cardPhoto1DataUrl && !state.cardPhoto2DataUrl
+    );
+  }
+}
+
 function renderCurrentWrapped() {
   if (!state.stats) return;
+  updatePhotoButtonsUi();
   renderUnlockedWrapped(state.stats, {
     webContainer: els.unlockedMetricsGrid,
     storyCardContainer: els.storyPreviewWrapper,
     theme: state.cardTheme,
-    photoDataUrl: state.cardPhotoDataUrl,
+    photo1DataUrl: state.cardPhoto1DataUrl,
+    photo2DataUrl: state.cardPhoto2DataUrl,
   });
 }
 
@@ -260,6 +304,10 @@ async function openPixCheckoutModal() {
   els.pixReadyState.classList.add('hidden');
   els.pixErrorState.classList.add('hidden');
   els.devUnlockBtn.classList.add('hidden');
+  if (els.couponFeedback) {
+    els.couponFeedback.classList.add('hidden');
+    els.couponFeedback.textContent = '';
+  }
 
   try {
     const res = await fetch('/gerar-pix', {
@@ -318,11 +366,18 @@ function resetApp() {
   stopPolling();
   state.stats = null;
   state.paymentId = null;
-  state.cardPhotoDataUrl = null;
+  state.cardPhoto1DataUrl = null;
+  state.cardPhoto2DataUrl = null;
   els.fileInput.value = '';
-  if (els.cardPhotoInput) els.cardPhotoInput.value = '';
-  if (els.cardPhotoLabel) els.cardPhotoLabel.textContent = 'Adicionar foto nossa no card';
+  if (els.cardPhotoInput1) els.cardPhotoInput1.value = '';
+  if (els.cardPhotoInput2) els.cardPhotoInput2.value = '';
   if (els.removeCardPhotoBtn) els.removeCardPhotoBtn.classList.add('hidden');
+  if (els.couponCodeInput) els.couponCodeInput.value = '';
+  if (els.couponForm) els.couponForm.classList.add('hidden');
+  if (els.couponFeedback) {
+    els.couponFeedback.classList.add('hidden');
+    els.couponFeedback.textContent = '';
+  }
   clearError();
   switchView('upload');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -381,6 +436,62 @@ function bindEvents() {
     }
   });
 
+  els.couponToggleBtn?.addEventListener('click', () => {
+    const isHidden = els.couponForm?.classList.contains('hidden');
+    els.couponForm?.classList.toggle('hidden', !isHidden);
+    if (isHidden) els.couponCodeInput?.focus();
+  });
+
+  els.couponForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = String(els.couponCodeInput?.value || '').trim();
+    if (!code) {
+      if (els.couponFeedback) {
+        els.couponFeedback.className = 'mt-2 text-[11px] font-semibold text-amber-300';
+        els.couponFeedback.textContent = 'Digite o código do cupom.';
+      }
+      return;
+    }
+
+    if (els.couponApplyBtn) {
+      els.couponApplyBtn.disabled = true;
+      els.couponApplyBtn.textContent = '...';
+    }
+
+    try {
+      const res = await fetch('/validar-cupom', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.valid && data.free) {
+        if (els.couponFeedback) {
+          els.couponFeedback.className = 'mt-2 text-[11px] font-semibold text-lime-300';
+          els.couponFeedback.textContent = data.message || 'Cupom aplicado! Liberando...';
+        }
+        stopPolling();
+        setTimeout(() => unlockFullWrapped(), 250);
+        return;
+      }
+
+      if (els.couponFeedback) {
+        els.couponFeedback.className = 'mt-2 text-[11px] font-semibold text-rose-300';
+        els.couponFeedback.textContent = data.message || 'Cupom inválido ou expirado.';
+      }
+    } catch {
+      if (els.couponFeedback) {
+        els.couponFeedback.className = 'mt-2 text-[11px] font-semibold text-rose-300';
+        els.couponFeedback.textContent = 'Erro de conexão ao validar cupom.';
+      }
+    } finally {
+      if (els.couponApplyBtn) {
+        els.couponApplyBtn.disabled = false;
+        els.couponApplyBtn.textContent = 'Aplicar';
+      }
+    }
+  });
+
   els.devUnlockBtn.addEventListener('click', () => {
     if (state.isDevLocalhost) {
       unlockFullWrapped();
@@ -398,13 +509,22 @@ function bindEvents() {
     });
   });
 
-  els.cardPhotoInput?.addEventListener('change', async (e) => {
+  els.cardPhotoInput1?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      state.cardPhotoDataUrl = await cropSquarePhotoDataUrl(file);
-      els.cardPhotoLabel.textContent = 'Trocar foto do card';
-      els.removeCardPhotoBtn.classList.remove('hidden');
+      state.cardPhoto1DataUrl = await cropSquarePhotoDataUrl(file);
+      renderCurrentWrapped();
+    } catch (err) {
+      alert(err.message || 'Erro ao processar foto.');
+    }
+  });
+
+  els.cardPhotoInput2?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      state.cardPhoto2DataUrl = await cropSquarePhotoDataUrl(file);
       renderCurrentWrapped();
     } catch (err) {
       alert(err.message || 'Erro ao processar foto.');
@@ -412,10 +532,10 @@ function bindEvents() {
   });
 
   els.removeCardPhotoBtn?.addEventListener('click', () => {
-    state.cardPhotoDataUrl = null;
-    if (els.cardPhotoInput) els.cardPhotoInput.value = '';
-    els.cardPhotoLabel.textContent = 'Adicionar foto nossa no card';
-    els.removeCardPhotoBtn.classList.add('hidden');
+    state.cardPhoto1DataUrl = null;
+    state.cardPhoto2DataUrl = null;
+    if (els.cardPhotoInput1) els.cardPhotoInput1.value = '';
+    if (els.cardPhotoInput2) els.cardPhotoInput2.value = '';
     renderCurrentWrapped();
   });
 

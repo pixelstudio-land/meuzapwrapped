@@ -232,16 +232,28 @@
             </button>
           </div>
 
-          <!-- Foto opcional do casal/grupo no card (100% local, como no Spotify Wrapped) -->
-          <div class="flex items-center justify-center gap-2 mb-4">
-            <label for="card-photo-input" class="btn-ghost rounded-full px-4 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
-              <span>📷</span>
-              <span id="card-photo-label">Adicionar foto nossa no card</span>
-            </label>
-            <input id="card-photo-input" type="file" accept="image/*" class="hidden" />
-            <button id="remove-card-photo-btn" type="button" class="hidden rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 px-3 py-2 text-[11px] font-bold cursor-pointer">
-              Remover
-            </button>
+          <!-- Fotos de perfil opcionais (100% local, já que o Zap não exporta foto de perfil) -->
+          <div class="mb-4 space-y-2">
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              <label for="card-photo-input-1" class="btn-ghost rounded-full px-3.5 py-2 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5">
+                <span>📷</span>
+                <span id="card-photo-label-1">Foto pessoa 1</span>
+              </label>
+              <input id="card-photo-input-1" type="file" accept="image/*" class="hidden" />
+
+              <label for="card-photo-input-2" class="btn-ghost rounded-full px-3.5 py-2 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5">
+                <span>📷</span>
+                <span id="card-photo-label-2">Foto pessoa 2</span>
+              </label>
+              <input id="card-photo-input-2" type="file" accept="image/*" class="hidden" />
+
+              <button id="remove-card-photo-btn" type="button" class="hidden rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 px-3 py-2 text-[11px] font-bold cursor-pointer">
+                Remover fotos
+              </button>
+            </div>
+            <p class="text-[10px] text-white/50">
+              Opcional: o Zap não exporta fotos de perfil no arquivo, então usamos iniciais automaticamente.
+            </p>
           </div>
 
           <div id="story-preview-wrapper" class="flex justify-center"></div>
@@ -308,6 +320,30 @@
         <button id="pix-retry-btn" type="button" class="btn-ghost rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer">
           Tentar novamente
         </button>
+      </div>
+
+      <!-- Aba discreta de cupom (validada 100% no servidor) -->
+      <div class="mt-4 pt-3 border-t border-white/10 text-center">
+        <button id="coupon-toggle-btn" type="button" class="text-[11px] font-semibold text-white/60 hover:text-lime-300 underline cursor-pointer">
+          Tem um cupom?
+        </button>
+        <form id="coupon-form" class="hidden mt-2.5 flex items-center gap-2">
+          <input
+            id="coupon-code-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Digite seu cupom"
+            class="flex-1 min-w-0 rounded-full bg-black/45 border border-white/20 px-4 py-2 text-xs text-white placeholder:text-white/40 uppercase tracking-wider focus:outline-none focus:border-lime-300"
+          />
+          <button
+            id="coupon-apply-btn"
+            type="submit"
+            class="shrink-0 rounded-full bg-lime-300 hover:bg-lime-200 text-zinc-950 font-display font-black text-xs px-4 py-2 cursor-pointer transition"
+          >
+            Aplicar
+          </button>
+        </form>
+        <p id="coupon-feedback" class="hidden mt-2 text-[11px] font-semibold"></p>
       </div>
 
       <button id="dev-unlock-btn" type="button" class="hidden mt-4 w-full rounded-full bg-fuchsia-500/25 hover:bg-fuchsia-500/35 border border-fuchsia-400/45 text-fuchsia-100 font-bold py-3 text-xs transition cursor-pointer">
