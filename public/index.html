@@ -135,62 +135,80 @@
         <p class="text-xs text-white/60 mt-2">Montando a sua edição 2026...</p>
       </section>
 
-      <!-- MÓDULO 3: TEASER GRÁTIS + PAYWALL COM BLUR -->
+      <!-- MÓDULO 3: CARD 9:16 GRÁTIS (COM MARCA) + UPGRADE R$ 4,90 -->
       <section id="teaser-section" class="hidden space-y-5 animate-reveal">
-
-        <!-- Única métrica grátis (isca com tipografia gigante) -->
-        <div class="rounded-[30px] p-6 bg-gradient-to-br from-indigo-600/45 via-fuchsia-600/35 to-lime-400/20 border border-white/20 text-center shadow-2xl relative overflow-hidden">
-          <span class="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-lime-300 bg-black/35 px-3 py-1 rounded-full mb-3">
-            Spoiler liberado
-          </span>
-          <p class="text-xs text-white/75 font-normal">Vocês já trocaram exatamente</p>
-          <div id="teaser-total-messages" class="font-display text-[56px] leading-none font-black text-lime-300 my-2.5 tracking-tight">
-            0
-          </div>
-          <p class="font-display text-base font-extrabold text-white">mensagens de texto!</p>
-        </div>
-
-        <!-- Área bloqueada com blur (placeholders mascarados) -->
-        <div class="relative rounded-[30px] overflow-hidden border border-white/20 bg-indigo-950/60 p-4">
-          <div class="paywall-blur space-y-3" aria-hidden="true">
-            <div class="rounded-2xl bg-fuchsia-500/35 p-4 border border-white/15">
-              <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Quem falou mais</div>
-              <div class="font-display text-2xl font-black mt-1">Pessoa A • 64,2%</div>
-              <div class="text-xs text-white/80 mt-1">Puxou papo 42x • Responde em 4 min</div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="rounded-2xl bg-cyan-500/30 p-4 border border-white/15">
-                <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Mês mais ativo</div>
-                <div class="font-display text-lg font-black mt-1">Outubro/2026</div>
-              </div>
-              <div class="rounded-2xl bg-lime-400/30 p-4 border border-white/15">
-                <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Top Emojis</div>
-                <div class="text-xl mt-1">❤️ 😂 🔥</div>
-              </div>
-            </div>
-            <div class="rounded-2xl bg-violet-500/30 p-4 border border-white/15">
-              <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Top 5 Palavras</div>
-              <div class="font-display text-sm font-extrabold mt-1">Amor • Saudade • Casa • Rolê • Café</div>
-            </div>
-          </div>
-
-          <!-- Overlay CTA Paywall -->
-          <div class="absolute inset-0 bg-gradient-to-t from-[#060318] via-[#090422]/85 to-[#0d0630]/65 flex flex-col items-center justify-center p-5 text-center">
-            <div class="w-12 h-12 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-2xl mb-3">
-              🔓
-            </div>
-            <h3 class="font-display text-xl leading-tight font-black text-white">
-              Seu card 9:16 pros Stories está pronto!
-            </h3>
-            <p class="text-xs text-white/75 font-normal mt-1.5 max-w-[260px]">
-              Veja quem manda mais, top emojis, top palavras, horário de pico e baixe a imagem oficial.
+        <div class="glass-card rounded-[30px] p-4 sm:p-5 text-center space-y-3.5">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-lime-300 bg-black/35 px-3 py-1 rounded-full mb-2">
+              Seu card grátis ficou pronto!
+            </span>
+            <p class="text-xs text-white/75">
+              Trocaram <strong id="teaser-total-messages" class="text-lime-300 font-black">0</strong> mensagens! Baixe grátis com a marca ou libere a versão completa.
             </p>
+          </div>
 
-            <button id="unlock-cta-btn" type="button" class="btn-shine cta-pulse mt-5 w-full rounded-full py-4 px-6 font-display font-black text-[15px] tracking-tight cursor-pointer">
-              Descubra o resto por apenas R$ 4,90
+          <!-- Temas: Noite liberado no grátis, outros 3 com cadeado -->
+          <div class="flex items-center justify-center gap-1.5 flex-wrap">
+            <span class="rounded-full border border-lime-300 bg-lime-300/15 px-3 py-1.5 text-[11px] font-bold text-lime-300">
+              Noite Neon
+            </span>
+            <button type="button" class="locked-upgrade-btn rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/65 transition cursor-pointer">
+              🔒 Menta Pop
+            </button>
+            <button type="button" class="locked-upgrade-btn rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/65 transition cursor-pointer">
+              🔒 Coral Viral
+            </button>
+            <button type="button" class="locked-upgrade-btn rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/65 transition cursor-pointer">
+              🔒 Roxo Caos
+            </button>
+          </div>
+
+          <!-- Fotos travadas no grátis -->
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button type="button" class="locked-upgrade-btn rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3.5 py-2 text-[11px] font-bold text-white/70 transition cursor-pointer">
+              🔒 Colocar foto pessoa 1
+            </button>
+            <button type="button" class="locked-upgrade-btn rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3.5 py-2 text-[11px] font-bold text-white/70 transition cursor-pointer">
+              🔒 Colocar foto pessoa 2
+            </button>
+          </div>
+
+          <!-- Card 9:16 grátis real (com marca zap.superweb.fun embaixo) -->
+          <div id="teaser-story-preview-wrapper" class="flex justify-center"></div>
+
+          <div class="space-y-2.5 pt-1">
+            <button id="download-free-story-btn" type="button" class="btn-ghost w-full rounded-full py-3.5 px-5 font-display font-bold text-sm tracking-tight cursor-pointer">
+              Salvar card grátis (com marca)
             </button>
 
-            <button id="teaser-reset-btn" type="button" class="mt-4 text-xs text-white/60 hover:text-white underline cursor-pointer">
+            <button id="unlock-cta-btn" type="button" class="btn-shine cta-pulse w-full rounded-full py-4 px-5 font-display font-black text-[14.5px] leading-tight tracking-tight cursor-pointer">
+              Tirar marca + liberar 4 temas e fotos por R$ 4,90
+            </button>
+
+            <p class="text-[10.5px] text-white/55">
+              Pagamento único no Pix • Sem assinatura • Libera também os detalhes completos abaixo
+            </p>
+          </div>
+        </div>
+
+        <!-- Prévia borrada dos detalhes extras da conversa -->
+        <div class="relative rounded-[28px] overflow-hidden border border-white/15 bg-indigo-950/60 p-4">
+          <div class="paywall-blur space-y-2.5" aria-hidden="true">
+            <div class="rounded-2xl bg-fuchsia-500/35 p-3.5 border border-white/15">
+              <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Quem puxa assunto &amp; tempo de resposta</div>
+              <div class="font-display text-xl font-black mt-1">Puxou 42x • Responde em ~4 min</div>
+            </div>
+            <div class="rounded-2xl bg-cyan-500/30 p-3.5 border border-white/15">
+              <div class="text-[10px] font-semibold uppercase tracking-widest text-white/80">Ranking completo</div>
+              <div class="font-display text-sm font-extrabold mt-1">Barras comparativas • Emojis • Palavras</div>
+            </div>
+          </div>
+
+          <div class="absolute inset-0 bg-gradient-to-t from-[#060318] via-[#090422]/75 to-[#0d0630]/50 flex flex-col items-center justify-center p-4 text-center">
+            <p class="font-display text-base font-black text-white">
+              🔓 Desbloqueie o painel completo + card sem marca
+            </p>
+            <button id="teaser-reset-btn" type="button" class="mt-2.5 text-xs text-white/70 hover:text-white underline cursor-pointer">
               Trocar conversa
             </button>
           </div>
@@ -259,7 +277,7 @@
           <div id="story-preview-wrapper" class="flex justify-center"></div>
 
           <button id="download-story-btn" type="button" class="btn-shine mt-5 w-full rounded-full py-4 px-6 font-display font-black text-base tracking-tight cursor-pointer">
-            Salvar imagem para Stories (PNG)
+            Salvar card sem marca (PNG)
           </button>
         </div>
 
@@ -284,7 +302,7 @@
 
       <div class="text-center mb-4">
         <span class="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-lime-300 bg-lime-400/15 px-3 py-1 rounded-full">
-          Liberação imediata • R$ 4,90
+          Sem marca • 4 temas + fotos • R$ 4,90
         </span>
         <h3 class="font-display text-2xl font-black text-white mt-2">Pague com Pix</h3>
       </div>

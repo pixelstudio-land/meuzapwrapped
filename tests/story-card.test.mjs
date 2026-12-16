@@ -41,6 +41,7 @@ test('renderUnlockedWrapped builds 9:16 card with themes, rotated ribbons, and M
       storyCardContainer,
       theme,
       photoDataUrl: 'data:image/jpeg;base64,abc123',
+      showWatermark: true,
     });
 
     assert.match(storyCardContainer.innerHTML, /id="story-export-card"/);
@@ -51,6 +52,16 @@ test('renderUnlockedWrapped builds 9:16 card with themes, rotated ribbons, and M
     assert.match(storyCardContainer.innerHTML, /MEUZAPWRAPPED\.COM/);
     assert.match(storyCardContainer.innerHTML, /data:image\/jpeg;base64,abc123/);
   }
+
+  // Versão paga: sem marca / sem domínio no card
+  renderUnlockedWrapped(stats, {
+    webContainer,
+    storyCardContainer,
+    theme: 'coral',
+    showWatermark: false,
+  });
+  assert.doesNotMatch(storyCardContainer.innerHTML, /MEUZAPWRAPPED\.COM/);
+  assert.match(storyCardContainer.innerHTML, /EDIÇÃO ESPECIAL 2026/);
 
   // Avatares duplos com iniciais automáticas quando não há fotos enviadas
   renderUnlockedWrapped(stats, { webContainer, storyCardContainer, theme: 'coral' });

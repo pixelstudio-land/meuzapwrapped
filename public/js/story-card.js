@@ -402,12 +402,13 @@ function buildAvatarCircleHtml({ photoUrl, name, size, bgGradient, borderColor, 
 export function renderUnlockedWrapped(
   stats,
   {
-    webContainer,
+    webContainer = null,
     storyCardContainer,
     theme = 'noite',
     photoDataUrl = null,
     photo1DataUrl = null,
     photo2DataUrl = null,
+    showWatermark = false,
   }
 ) {
   const palette = CARD_THEMES[theme] || CARD_THEMES.noite;
@@ -555,7 +556,8 @@ export function renderUnlockedWrapped(
     `;
   }
 
-  webContainer.innerHTML = `
+  if (webContainer) {
+    webContainer.innerHTML = `
     <div class="space-y-4">
       <div class="rounded-[28px] p-5 bg-gradient-to-br from-indigo-600/45 via-purple-700/35 to-fuchsia-600/25 border border-white/20">
         <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-lime-300">Quem domina o papo</span>
@@ -593,6 +595,7 @@ export function renderUnlockedWrapped(
       </div>
     </div>
   `;
+  }
 
   // --- PÓDIO TOP 3 EMOJIS COM TWEMOJI (CARD 9:16) ---
   const [e1, e2, e3] = stats.topEmojis;
@@ -737,6 +740,43 @@ export function renderUnlockedWrapped(
     `;
   }
 
+  const cardFooterHtml = showWatermark
+    ? `
+      <!-- Marca do grátis: incentiva compartilhamento orgânico -->
+      <div style="
+        position: relative;
+        z-index: 5;
+        background: ${palette.footerBg};
+        border: 1.5px solid ${palette.footerBorder};
+        border-radius: 999px;
+        padding: 9px 14px 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+      ">
+        ${getWhatsappIconSvg(24, palette.waBg, palette.waIcon)}
+        <div style="display: block; line-height: 1.2;">
+          <div style="font-size: 7.2px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: ${palette.footerSub}; line-height: 1.2;">
+            FAÇA O SEU AGORA
+          </div>
+          <div style="font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 900; letter-spacing: 0.05em; color: ${palette.footerBrand}; line-height: 1.2;">
+            ${escapeHtml(domain)}
+          </div>
+        </div>
+      </div>
+    `
+    : `
+      <!-- Versão paga: sem marca d'água / sem URL -->
+      <div style="position: relative; z-index: 5; text-align: center; padding: 2px 0 1px 0;">
+        <span style="display: inline-block; font-size: 8.5px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: ${palette.textMuted}; opacity: 0.72;">
+          EDIÇÃO ESPECIAL 2026
+        </span>
+      </div>
+    `;
+
+  const cardPadding = showWatermark ? '16px 16px 14px 16px' : '22px 16px 20px 16px';
+
   // --- CARD FINAL 9:16 (342x608px) ---
   storyCardContainer.innerHTML = `
     <div id="story-export-card" style="
@@ -744,7 +784,7 @@ export function renderUnlockedWrapped(
       height: 608px;
       background: ${palette.canvasBg};
       color: ${palette.textMain};
-      padding: 16px 16px 14px 16px;
+      padding: ${cardPadding};
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -863,29 +903,7 @@ export function renderUnlockedWrapped(
 
       ${storyMediaStripHtml}
 
-      <!-- Rodapé estilo Logo Oficial Spotify Wrapped -->
-      <div style="
-        position: relative;
-        z-index: 2;
-        background: ${palette.footerBg};
-        border: 1.5px solid ${palette.footerBorder};
-        border-radius: 999px;
-        padding: 9px 14px 10px 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 9px;
-      ">
-        ${getWhatsappIconSvg(24, palette.waBg, palette.waIcon)}
-        <div style="display: block; line-height: 1.2;">
-          <div style="font-size: 7.2px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: ${palette.footerSub}; line-height: 1.2;">
-            FAÇA O SEU AGORA
-          </div>
-          <div style="font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 900; letter-spacing: 0.05em; color: ${palette.footerBrand}; line-height: 1.2;">
-            ${escapeHtml(domain)}
-          </div>
-        </div>
-      </div>
+      ${cardFooterHtml}
 
     </div>
   `;

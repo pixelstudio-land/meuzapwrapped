@@ -42,6 +42,9 @@ const els = {
 
   teaserSection: document.getElementById('teaser-section'),
   teaserTotalMessages: document.getElementById('teaser-total-messages'),
+  teaserStoryPreviewWrapper: document.getElementById('teaser-story-preview-wrapper'),
+  downloadFreeStoryBtn: document.getElementById('download-free-story-btn'),
+  lockedUpgradeButtons: document.querySelectorAll('.locked-upgrade-btn'),
   unlockCtaBtn: document.getElementById('unlock-cta-btn'),
   teaserResetBtn: document.getElementById('teaser-reset-btn'),
 
@@ -166,7 +169,16 @@ async function runAnalysisAnimationAndTeaser(rawText) {
     clearInterval(interval);
     state.stats = parsedStats;
 
-    // Teaser: exibe APENAS o total de mensagens trocadas (dados reais do resto não vão pro DOM ainda!)
+    // Modo grátis: gera card 9:16 com a marca zap.superweb.fun para compartilhamento viral
+    if (els.storyPreviewWrapper) els.storyPreviewWrapper.innerHTML = '';
+    if (els.teaserStoryPreviewWrapper) {
+      renderUnlockedWrapped(parsedStats, {
+        webContainer: null,
+        storyCardContainer: els.teaserStoryPreviewWrapper,
+        theme: 'noite',
+        showWatermark: true,
+      });
+    }
     els.teaserTotalMessages.textContent = parsedStats.totalMessages.toLocaleString('pt-BR');
     switchView('teaser');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -238,12 +250,14 @@ function updatePhotoButtonsUi() {
 function renderCurrentWrapped() {
   if (!state.stats) return;
   updatePhotoButtonsUi();
+  if (els.teaserStoryPreviewWrapper) els.teaserStoryPreviewWrapper.innerHTML = '';
   renderUnlockedWrapped(state.stats, {
     webContainer: els.unlockedMetricsGrid,
     storyCardContainer: els.storyPreviewWrapper,
     theme: state.cardTheme,
     photo1DataUrl: state.cardPhoto1DataUrl,
     photo2DataUrl: state.cardPhoto2DataUrl,
+    showWatermark: false,
   });
 }
 
@@ -369,6 +383,9 @@ function resetApp() {
   state.cardPhoto1DataUrl = null;
   state.cardPhoto2DataUrl = null;
   els.fileInput.value = '';
+  if (els.teaserStoryPreviewWrapper) els.teaserStoryPreviewWrapper.innerHTML = '';
+  if (els.storyPreviewWrapper) els.storyPreviewWrapper.innerHTML = '';
+  if (els.unlockedMetricsGrid) els.unlockedMetricsGrid.innerHTML = '';
   if (els.cardPhotoInput1) els.cardPhotoInput1.value = '';
   if (els.cardPhotoInput2) els.cardPhotoInput2.value = '';
   if (els.removeCardPhotoBtn) els.removeCardPhotoBtn.classList.add('hidden');
@@ -416,6 +433,30 @@ function bindEvents() {
   });
 
   els.unlockCtaBtn.addEventListener('click', openPixCheckoutModal);
+  els.lockedUpgradeButtons.forEach((btn) => {
+    btn.addEventListener('click', openPixCheckoutModal);
+  });
+  els.downloadFreeStoryBtn?.addEventListener('click', async () => {
+    const cardEl = els.teaserStoryPreviewWrapper?.querySelector('#story-export-card');
+    if (!cardEl) return;
+
+    const originalText = els.downloadFreeStoryBtn.textContent;
+    els.downloadFreeStoryBtn.disabled = true;
+    els.downloadFreeStoryBtn.textContent = 'Gerando card grátis...';
+
+    try {
+      await exportStoryCardAsPng(cardEl);
+      els.downloadFreeStoryBtn.textContent = 'Card salvo! Poste nos Stories ✨';
+      setTimeout(() => {
+        els.downloadFreeStoryBtn.textContent = originalText;
+      }, 2400);
+    } catch (err) {
+      alert(err.message || 'Erro ao gerar imagem.');
+      els.downloadFreeStoryBtn.textContent = originalText;
+    } finally {
+      els.downloadFreeStoryBtn.disabled = false;
+    }
+  });
   els.closePixModalBtn.addEventListener('click', closePixModal);
   els.pixRetryBtn?.addEventListener('click', openPixCheckoutModal);
   els.pixCheckNowBtn?.addEventListener('click', () => {
@@ -534,7 +575,10 @@ function bindEvents() {
   els.removeCardPhotoBtn?.addEventListener('click', () => {
     state.cardPhoto1DataUrl = null;
     state.cardPhoto2DataUrl = null;
-    if (els.cardPhotoInput1) els.cardPhotoInput1.value = '';
+    if (els.teaserStoryPreviewWrapper) els.teaserStoryPreviewWrapper.innerHTML = '';
+  if (els.storyPreviewWrapper) els.storyPreviewWrapper.innerHTML = '';
+  if (els.unlockedMetricsGrid) els.unlockedMetricsGrid.innerHTML = '';
+  if (els.cardPhotoInput1) els.cardPhotoInput1.value = '';
     if (els.cardPhotoInput2) els.cardPhotoInput2.value = '';
     renderCurrentWrapped();
   });
