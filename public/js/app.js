@@ -14,7 +14,7 @@ const state = {
   stats: null,
   paymentId: null,
   pollTimer: null,
-  cardTheme: 'noite',
+  cardTheme: 'coral',
   cardPhoto1DataUrl: null,
   cardPhoto2DataUrl: null,
   isDevLocalhost:
@@ -175,7 +175,7 @@ async function runAnalysisAnimationAndTeaser(rawText) {
       renderUnlockedWrapped(parsedStats, {
         webContainer: null,
         storyCardContainer: els.teaserStoryPreviewWrapper,
-        theme: 'noite',
+        theme: 'coral',
         showWatermark: true,
       });
     }

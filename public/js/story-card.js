@@ -404,14 +404,14 @@ export function renderUnlockedWrapped(
   {
     webContainer = null,
     storyCardContainer,
-    theme = 'noite',
+    theme = 'coral',
     photoDataUrl = null,
     photo1DataUrl = null,
     photo2DataUrl = null,
     showWatermark = false,
   }
 ) {
-  const palette = CARD_THEMES[theme] || CARD_THEMES.noite;
+  const palette = CARD_THEMES[theme] || CARD_THEMES.coral;
   const topSender = stats.topSender;
   const secondSender = stats.participants[1] || null;
   const domain = getDisplayDomain();
@@ -606,25 +606,25 @@ export function renderUnlockedWrapped(
         <div style="margin-top: 7px; font-size: 0; line-height: 1;">
           ${
             e1
-              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; border-radius: 13px; padding: 6px 10px 6px 10px; margin-right: 6px; box-shadow: 0 6px 14px rgba(0,0,0,0.28); line-height: 1;">
-                  <span style="display: inline-block; vertical-align: middle; font-size: 22px; line-height: 1;">${renderTwemojiHtml(e1.emoji)}</span>
-                  <span class="h2c-shift-sm" style="display: inline-block; vertical-align: middle; font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 900; color: #bef264; margin-left: 5px; line-height: 1;">${formatNumber(e1.count)}x</span>
+              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; border-radius: 12px; padding: 5px 9px 5px 9px; margin-right: 6px; box-shadow: 0 6px 14px rgba(0,0,0,0.28); line-height: 1;">
+                  <span style="display: inline-block; vertical-align: middle; font-size: 18px; line-height: 1;">${renderTwemojiHtml(e1.emoji)}</span>
+                  <span class="h2c-shift-sm" style="display: inline-block; vertical-align: middle; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 900; color: #bef264; margin-left: 5px; line-height: 1;">${formatNumber(e1.count)}x</span>
                 </span>`
               : ''
           }
           ${
             e2
-              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; opacity: 0.94; border-radius: 11px; padding: 6px 8px 6px 8px; margin-right: 6px; line-height: 1;">
-                  <span style="display: inline-block; vertical-align: middle; font-size: 17px; line-height: 1;">${renderTwemojiHtml(e2.emoji)}</span>
+              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; opacity: 0.94; border-radius: 11px; padding: 5px 8px 5px 8px; margin-right: 6px; line-height: 1;">
+                  <span style="display: inline-block; vertical-align: middle; font-size: 15px; line-height: 1;">${renderTwemojiHtml(e2.emoji)}</span>
                   <span class="h2c-shift-sm" style="display: inline-block; vertical-align: middle; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 800; margin-left: 4px; line-height: 1;">${formatNumber(e2.count)}</span>
                 </span>`
               : ''
           }
           ${
             e3
-              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; opacity: 0.88; border-radius: 11px; padding: 6px 8px 6px 8px; line-height: 1;">
-                  <span style="display: inline-block; vertical-align: middle; font-size: 16px; line-height: 1;">${renderTwemojiHtml(e3.emoji)}</span>
-                  <span class="h2c-shift-sm" style="display: inline-block; vertical-align: middle; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 800; margin-left: 4px; line-height: 1;">${formatNumber(e3.count)}</span>
+              ? `<span style="display: inline-block; vertical-align: bottom; background: ${palette.emojiChipBg}; color: ${palette.emojiChipText}; opacity: 0.88; border-radius: 11px; padding: 5px 8px 5px 8px; line-height: 1;">
+                  <span style="display: inline-block; vertical-align: middle; font-size: 14px; line-height: 1;">${renderTwemojiHtml(e3.emoji)}</span>
+                  <span class="h2c-shift-sm" style="display: inline-block; vertical-align: middle; font-family: 'Outfit', sans-serif; font-size: 10.5px; font-weight: 800; margin-left: 4px; line-height: 1;">${formatNumber(e3.count)}</span>
                 </span>`
               : ''
           }

@@ -89,8 +89,8 @@ test('extractEmojis preserves ZWJ and skin-tone modifiers without splitting', ()
 });
 
 test('extractRelevantWords filters Portuguese stopwords and laughs while keeping accents', () => {
-  const words = extractRelevantWords('Amor, você não vai acreditar kkkkk! Café e saudade.');
-  assert.deepEqual(words, ['amor', 'acreditar', 'café', 'saudade']);
+  const words = extractRelevantWords('Ele e ela falaram bom dia e boa noite, amor, você não vai acreditar kkkkk! Café e saudade.');
+  assert.deepEqual(words, ['falaram', 'dia', 'noite', 'amor', 'acreditar', 'café', 'saudade']);
 });
 
 test('cleanInvisibleChars strips LRM, BOM and normalizes NBSP', () => {
