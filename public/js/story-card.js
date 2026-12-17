@@ -725,7 +725,7 @@ export function renderUnlockedWrapped(
         <div class="rounded-[26px] p-4 bg-gradient-to-br from-cyan-500/35 to-indigo-700/30 border border-white/20">
           <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-200">Horário de pico</span>
           <div class="font-display text-xl font-black text-white mt-1 leading-tight">${escapeHtml(stats.peakDayAndHour.combo.dayShortLabel)} às ${escapeHtml(stats.peakDayAndHour.combo.hourLabel)}</div>
-          <p class="text-xs text-white/75 mt-1">Streak: ${stats.dateRange.longestStreakDays} dias ${renderTwemojiHtml('🔥')}</p>
+          <p class="text-xs text-white/75 mt-1">Streak: ${stats.dateRange.longestStreakDays} ${stats.dateRange.longestStreakDays === 1 ? 'dia' : 'dias'} ${renderTwemojiHtml('🔥')}</p>
         </div>
       </div>
 
@@ -1163,7 +1163,7 @@ export function renderUnlockedWrapped(
           <div style="font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.12em; color: ${palette.statLabel2}; font-weight: 800; line-height: 1.25;">HORA DO PICO</div>
           <div style="font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 900; color: #ffffff; margin-top: 2px; line-height: 1.25;">${escapeHtml(stats.peakDayAndHour.combo.dayShortLabel)} às ${escapeHtml(stats.peakDayAndHour.combo.hourLabel)}</div>
           <div style="font-size: 9px; color: rgba(255,255,255,0.78); margin-top: 2px; line-height: 1.3;">
-            <span style="display: inline-block; vertical-align: middle;">Streak ${stats.dateRange.longestStreakDays} dias</span>
+            <span style="display: inline-block; vertical-align: middle;">Streak ${stats.dateRange.longestStreakDays} ${stats.dateRange.longestStreakDays === 1 ? 'dia' : 'dias'}</span>
             <span style="display: inline-block; vertical-align: -1px; margin-left: 2px;">${renderTwemojiHtml('🔥')}</span>
           </div>
         </div>
