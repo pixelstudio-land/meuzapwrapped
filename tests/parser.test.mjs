@@ -137,3 +137,28 @@ test('detectDeviceEnvironment identifies iOS, Android, and Instagram/TikTok WebV
   assert.equal(chromeAndroid.isAndroid, true);
   assert.equal(chromeAndroid.isInAppWebView, false);
 });
+
+test('computes vacuoStats, flagsStats, and coupleStats accurately', () => {
+  const sample = [
+    '10/01/2026 08:00 - Bia: Bom dia amor, eu te amo ❤️',
+    '10/01/2026 08:01 - Lucas: Bom dia! Saudade demais 💕',
+    '10/01/2026 09:00 - Bia: Boa noite adiantado kkk',
+    '12/01/2026 11:00 - Lucas: ok',
+    '12/01/2026 11:01 - Bia: Que saudade de você!',
+  ].join('\n');
+
+  const result = parseWhatsAppChat(sample);
+  assert.equal(result.coupleStats.firstMessageDate, '10/01/2026');
+  assert.equal(result.coupleStats.daysSinceStart, 3);
+  assert.equal(result.coupleStats.affectionCounts.euTeAmo, 1);
+  assert.equal(result.coupleStats.affectionCounts.saudade, 2);
+  assert.equal(result.coupleStats.affectionCounts.bomDia, 2);
+  assert.equal(result.coupleStats.affectionCounts.boaNoite, 1);
+  assert.equal(result.coupleStats.affectionCounts.heartEmojis, 2);
+  assert.equal(result.vacuoStats.totalVacuums6h, 1);
+  assert.equal(result.vacuoStats.ghostChampion.name, 'Lucas');
+  assert.equal(result.vacuoStats.biggestVacuum.fromSender, 'Bia');
+  assert.equal(result.vacuoStats.biggestVacuum.ignoredBy, 'Lucas');
+  assert.ok(result.flagsStats.redFlags.length >= 1);
+  assert.ok(result.flagsStats.greenFlags.length >= 1);
+});

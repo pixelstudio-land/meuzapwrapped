@@ -430,6 +430,38 @@ function parseRawEntries(rawText) {
   return { entries, rawDates, detectedFormat };
 }
 
+const MONOSYLLABLE_RE = /^(?:ok+|okay|blz|hm+|hmm+|aham+|a+h+|ta|tá|tabom|tbm|sim|s|ss+|nao|não|n|nn+|sei|nsei|uhum|td|vdd|pode|certo|suave|vlw|obg)\.?$/i;
+const LOVE_RE = /\b(?:eu\s+)?te\s+amo\b|\bamo\s+voc[eê]\b|\bte\s+adoro\b/gi;
+const SAUDADE_RE = /\bsaudades?\b/gi;
+const BOM_DIA_RE = /\bbom\s+dia\b/gi;
+const BOA_NOITE_RE = /\bboa\s+noite\b/gi;
+const HEART_EMOJI_SET = new Set(['❤', '❤️', '♥', '♥️', '💕', '💖', '💗', '💓', '💞', '💘', '💝', '💟', '❣', '❣️', '🥰', '😍', '😘', '🤍', '💜', '🩷', '💙', '💚', '💛', '🧡', '🖤', '🤎']);
+
+function countRegexMatches(text, re) {
+  re.lastIndex = 0;
+  const matches = text.match(re);
+  return matches ? matches.length : 0;
+}
+
+function formatDurationPT(minutes) {
+  const safeMin = Math.max(1, Math.round(minutes || 0));
+  if (safeMin < 60) return `${safeMin} min`;
+  if (safeMin < 1440) {
+    const h = Math.floor(safeMin / 60);
+    const m = safeMin % 60;
+    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  }
+  const d = Math.floor(safeMin / 1440);
+  const remH = Math.floor((safeMin % 1440) / 60);
+  return remH > 0 ? `${d}d ${remH}h` : `${d}d`;
+}
+
+function formatDayMonthBR(date) {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${mm}`;
+}
+
 function formatDateBR(date) {
   const dd = String(date.getDate()).padStart(2, '0');
   const mm = String(date.getMonth() + 1).padStart(2, '0');
@@ -558,8 +590,20 @@ export function parseWhatsAppChat(rawText) {
 
   let totalWords = 0;
   let prevMsg = null;
+  let nightMessagesCount = 0;
+  let biggestVacuum = null;
+  let totalVacuums6h = 0;
+  const affectionCounts = {
+    euTeAmo: 0,
+    saudade: 0,
+    bomDia: 0,
+    boaNoite: 0,
+    heartEmojis: 0,
+  };
   const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
+  const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
   const MAX_REPLY_WINDOW_MS = 12 * 60 * 60 * 1000;
+  const MAX_VACUUM_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
   for (const msg of validMessages) {
     const dt = msg.timestamp;
@@ -572,10 +616,19 @@ export function parseWhatsAppChat(rawText) {
         starterCount: 0,
         replyTimeSumMs: 0,
         replySamples: 0,
+        vacuumCount6h: 0,
+        maxVacuumMs: 0,
+        fastReplyCount: 0,
+        monosyllableCount: 0,
       });
     }
     const pStats = participantMap.get(msg.author);
     pStats.count++;
+
+    const trimmedMsgText = msg.text.trim();
+    if (trimmedMsgText.length > 0 && trimmedMsgText.length <= 8 && MONOSYLLABLE_RE.test(trimmedMsgText)) {
+      pStats.monosyllableCount++;
+    }
 
     if (!prevMsg || dt.getTime() - prevMsg.timestamp.getTime() >= FOUR_HOURS_MS) {
       pStats.starterCount++;
@@ -587,7 +640,33 @@ export function parseWhatsAppChat(rawText) {
         pStats.replyTimeSumMs += diffMs;
         pStats.replySamples++;
       }
+      if (diffMs >= 0 && diffMs <= 60 * 1000) {
+        pStats.fastReplyCount++;
+      }
+      if (diffMs >= SIX_HOURS_MS && diffMs <= MAX_VACUUM_WINDOW_MS) {
+        pStats.vacuumCount6h++;
+        totalVacuums6h++;
+      }
+      if (diffMs >= 60 * 60 * 1000 && diffMs > pStats.maxVacuumMs) {
+        pStats.maxVacuumMs = diffMs;
+      }
+      if (diffMs >= 60 * 60 * 1000 && (!biggestVacuum || diffMs > biggestVacuum.diffMs)) {
+        const mins = Math.round(diffMs / 60000);
+        biggestVacuum = {
+          diffMs,
+          minutes: mins,
+          formatted: formatDurationPT(mins),
+          fromSender: prevMsg.author,
+          ignoredBy: msg.author,
+          dateLabel: formatDayMonthBR(prevMsg.timestamp),
+        };
+      }
     }
+
+    affectionCounts.euTeAmo += countRegexMatches(msg.text, LOVE_RE);
+    affectionCounts.saudade += countRegexMatches(msg.text, SAUDADE_RE);
+    affectionCounts.bomDia += countRegexMatches(msg.text, BOM_DIA_RE);
+    affectionCounts.boaNoite += countRegexMatches(msg.text, BOA_NOITE_RE);
 
     const y = dt.getFullYear();
     const m = dt.getMonth();
@@ -598,12 +677,16 @@ export function parseWhatsAppChat(rawText) {
 
     const wd = dt.getDay();
     const hr = dt.getHours();
+    if (hr >= 23 || hr < 5) nightMessagesCount++;
     weekdayCounts[wd]++;
     hourCounts[hr]++;
     dayHourMatrix[wd][hr]++;
 
     for (const emoji of extractEmojis(msg.text)) {
       emojiCounts.set(emoji, (emojiCounts.get(emoji) || 0) + 1);
+      if (HEART_EMOJI_SET.has(emoji)) {
+        affectionCounts.heartEmojis++;
+      }
     }
 
     const words = extractRelevantWords(msg.text);
@@ -636,6 +719,10 @@ export function parseWhatsAppChat(rawText) {
         stickersCount: mStats.stickersCount,
         audiosCount: mStats.audiosCount,
         mediaCount: mStats.mediaCount,
+        vacuumCount6h: p.vacuumCount6h,
+        maxVacuumMinutes: p.maxVacuumMs > 0 ? Math.round(p.maxVacuumMs / 60000) : 0,
+        fastReplyCount: p.fastReplyCount,
+        monosyllableCount: p.monosyllableCount,
         avgReplyMinutes:
           p.replySamples > 0 ? Math.max(1, Math.round(p.replyTimeSumMs / p.replySamples / 60000)) : null,
       };
@@ -717,6 +804,184 @@ export function parseWhatsAppChat(rawText) {
 
   const firstDate = validMessages[0].timestamp;
   const lastDate = validMessages[validMessages.length - 1].timestamp;
+  const longestStreakDays = calculateLongestStreak(activeDayKeys);
+  const daysSinceStart =
+    Math.max(
+      1,
+      Math.floor(
+        (new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate()).getTime() -
+          new Date(firstDate.getFullYear(), firstDate.getMonth(), firstDate.getDate()).getTime()) /
+          (24 * 60 * 60 * 1000)
+      ) + 1
+    );
+
+  // --- DETECTOR DE VÁCUO ---
+  let ghostChampion = null;
+  for (const p of participants) {
+    if (
+      p.vacuumCount6h > 0 &&
+      (!ghostChampion ||
+        p.vacuumCount6h > ghostChampion.count ||
+        (p.vacuumCount6h === ghostChampion.count && p.maxVacuumMinutes > ghostChampion.maxMinutes))
+    ) {
+      ghostChampion = {
+        name: p.name,
+        count: p.vacuumCount6h,
+        maxMinutes: p.maxVacuumMinutes,
+        maxFormatted: formatDurationPT(p.maxVacuumMinutes),
+      };
+    }
+  }
+
+  let fastestReplier = null;
+  for (const p of participants) {
+    if (p.avgReplyMinutes === null && p.fastReplyCount === 0) continue;
+    if (
+      !fastestReplier ||
+      p.fastReplyCount > fastestReplier.countUnder1Min ||
+      (p.fastReplyCount === fastestReplier.countUnder1Min &&
+        (p.avgReplyMinutes ?? 9999) < (fastestReplier.avgReplyMinutes ?? 9999))
+    ) {
+      fastestReplier = {
+        name: p.name,
+        countUnder1Min: p.fastReplyCount,
+        avgReplyMinutes: p.avgReplyMinutes,
+      };
+    }
+  }
+
+  const vacuoStats = {
+    totalVacuums6h,
+    biggestVacuum: biggestVacuum
+      ? {
+          minutes: biggestVacuum.minutes,
+          formatted: biggestVacuum.formatted,
+          fromSender: biggestVacuum.fromSender,
+          ignoredBy: biggestVacuum.ignoredBy,
+          dateLabel: biggestVacuum.dateLabel,
+        }
+      : null,
+    ghostChampion,
+    fastestReplier,
+  };
+
+  // --- MODO PRESENTE DE CASAL ---
+  const affectionTotal =
+    affectionCounts.euTeAmo +
+    affectionCounts.saudade +
+    affectionCounts.bomDia +
+    affectionCounts.boaNoite +
+    affectionCounts.heartEmojis;
+
+  const coupleStats = {
+    firstMessageDate: formatDateBR(firstDate),
+    lastMessageDate: formatDateBR(lastDate),
+    daysSinceStart,
+    affectionCounts,
+    affectionTotal,
+  };
+
+  // --- RED FLAGS & GREEN FLAGS (100% regras locais, zero IA) ---
+  const nightPercentage = Number(((nightMessagesCount / totalMessages) * 100).toFixed(1));
+  const redFlags = [];
+  const greenFlags = [];
+
+  if (participants[0].percentage >= 65) {
+    redFlags.push({
+      icon: '🏋️',
+      title: 'Carregando o papo sozinho(a)',
+      detail: `${participants[0].name} mandou ${participants[0].percentage}% de todas as mensagens.`,
+    });
+  }
+  if (ghostChampion && ghostChampion.count >= 2) {
+    redFlags.push({
+      icon: '👻',
+      title: 'Mestre do vácuo',
+      detail: `${ghostChampion.name} deixou sem resposta (+6h) ${ghostChampion.count}x (máx. ${ghostChampion.maxFormatted}).`,
+    });
+  }
+  if (nightPercentage >= 22) {
+    redFlags.push({
+      icon: '🌙',
+      title: 'Só aparece de madrugada',
+      detail: `${nightPercentage}% das mensagens foram enviadas entre 23h e 05h.`,
+    });
+  }
+  const topShortReplier = [...participants].sort((a, b) => b.monosyllableCount - a.monosyllableCount)[0];
+  if (topShortReplier && topShortReplier.count >= 10 && topShortReplier.monosyllableCount / topShortReplier.count >= 0.14) {
+    const pct = Math.round((topShortReplier.monosyllableCount / topShortReplier.count) * 100);
+    redFlags.push({
+      icon: '😐',
+      title: 'Rei/Rainha do monossílabo',
+      detail: `${topShortReplier.name} mandou resposta curta ("ok", "tá", "blz") em ${pct}% das msgs.`,
+    });
+  }
+  if (totalAudios >= 20 && mediaStats.audioChampion) {
+    redFlags.push({
+      icon: '🎙️',
+      title: 'Vício em podcast',
+      detail: `${mediaStats.audioChampion.name} enviou ${mediaStats.audioChampion.count} áudios nessa conversa.`,
+    });
+  }
+  if (redFlags.length === 0) {
+    redFlags.push({
+      icon: '😅',
+      title: 'Quase sem red flags!',
+      detail: 'Essa conversa é surpreendentemente saudável — continuem assim.',
+    });
+  }
+
+  if (longestStreakDays >= 7) {
+    greenFlags.push({
+      icon: '🔥',
+      title: 'Conexão constante',
+      detail: `Vocês conversaram por ${longestStreakDays} dias seguidos sem falhar.`,
+    });
+  }
+  if (participants.length === 2 && participants[0].percentage <= 56) {
+    greenFlags.push({
+      icon: '⚖️',
+      title: 'Equilíbrio raro',
+      detail: `Divisão quase perfeita: ${participants[0].percentage}% / ${participants[1].percentage}%.`,
+    });
+  }
+  if (fastestReplier && (fastestReplier.countUnder1Min >= 5 || (fastestReplier.avgReplyMinutes !== null && fastestReplier.avgReplyMinutes <= 12))) {
+    greenFlags.push({
+      icon: '⚡',
+      title: 'Resposta na hora',
+      detail:
+        fastestReplier.countUnder1Min >= 5
+          ? `${fastestReplier.name} respondeu em até 1 min ${fastestReplier.countUnder1Min}x.`
+          : `${fastestReplier.name} responde em média em ~${fastestReplier.avgReplyMinutes} min.`,
+    });
+  }
+  if (affectionTotal >= 8) {
+    greenFlags.push({
+      icon: '💖',
+      title: 'Carinho em alta',
+      detail: `${affectionTotal} gestos de carinho ("te amo", "saudade", "bom dia" e corações).`,
+    });
+  }
+  if (participants.length >= 2 && (!biggestVacuum || biggestVacuum.minutes < 360)) {
+    greenFlags.push({
+      icon: '✅',
+      title: 'Zero vácuo longo',
+      detail: 'Nenhum silêncio maior que 6 horas entre respostas.',
+    });
+  }
+  if (greenFlags.length === 0) {
+    greenFlags.push({
+      icon: '✨',
+      title: 'Boa sintonia',
+      detail: `${totalMessages.toLocaleString('pt-BR')} mensagens reais trocadas nesse período.`,
+    });
+  }
+
+  const flagsStats = {
+    nightPercentage,
+    redFlags: redFlags.slice(0, 3),
+    greenFlags: greenFlags.slice(0, 3),
+  };
 
   return {
     totalMessages,
@@ -756,10 +1021,13 @@ export function parseWhatsAppChat(rawText) {
       start: formatDateBR(firstDate),
       end: formatDateBR(lastDate),
       activeDays: activeDayKeys.size,
-      longestStreakDays: calculateLongestStreak(activeDayKeys),
+      longestStreakDays,
     },
     ignoredSystemCount,
     ignoredMediaCount,
     mediaStats,
+    vacuoStats,
+    flagsStats,
+    coupleStats,
   };
 }

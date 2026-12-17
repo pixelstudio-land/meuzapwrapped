@@ -409,6 +409,7 @@ export function renderUnlockedWrapped(
     photo1DataUrl = null,
     photo2DataUrl = null,
     showWatermark = false,
+    dedication = '',
   }
 ) {
   const palette = CARD_THEMES[theme] || CARD_THEMES.coral;
@@ -556,6 +557,146 @@ export function renderUnlockedWrapped(
     `;
   }
 
+  const vacuoStats = stats.vacuoStats || {
+    totalVacuums6h: 0,
+    biggestVacuum: null,
+    ghostChampion: null,
+    fastestReplier: null,
+  };
+  const flagsStats = stats.flagsStats || {
+    nightPercentage: 0,
+    redFlags: [],
+    greenFlags: [],
+  };
+  const coupleStats = stats.coupleStats || {
+    firstMessageDate: stats.dateRange?.start || '—',
+    daysSinceStart: stats.dateRange?.activeDays || 1,
+    affectionCounts: { euTeAmo: 0, saudade: 0, bomDia: 0, boaNoite: 0, heartEmojis: 0 },
+    affectionTotal: 0,
+  };
+
+  const vacuoWebHtml = `
+    <div class="rounded-[28px] p-5 bg-gradient-to-br from-rose-600/25 via-purple-800/25 to-slate-900/40 border border-rose-300/25 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-rose-300 flex items-center gap-1.5">
+          ${renderTwemojiHtml('🕳️')} Detector de Vácuo
+        </span>
+        <span class="text-[10px] font-bold text-white/60">${formatNumber(vacuoStats.totalVacuums6h)} vácuos +6h</span>
+      </div>
+      ${
+        vacuoStats.biggestVacuum
+          ? `
+            <div class="rounded-2xl bg-black/30 border border-white/10 p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-200">Maior vácuo registrado</div>
+              <div class="font-display text-2xl font-black text-white mt-0.5">${escapeHtml(vacuoStats.biggestVacuum.formatted)}</div>
+              <p class="text-[11px] text-white/70 mt-0.5">
+                Em ${escapeHtml(vacuoStats.biggestVacuum.dateLabel)} • ${renderTwemojiHtml(vacuoStats.biggestVacuum.fromSender)} esperou ${renderTwemojiHtml(vacuoStats.biggestVacuum.ignoredBy)}.
+              </p>
+            </div>
+          `
+          : `<p class="text-xs text-white/75">Nenhum vácuo maior que 1 hora encontrado nessa conversa!</p>`
+      }
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+          <div class="text-[9.5px] font-bold uppercase tracking-wider text-amber-200">Quem mais dá vácuo</div>
+          <div class="font-display text-sm font-black text-white mt-1 truncate">
+            ${vacuoStats.ghostChampion ? renderTwemojiHtml(vacuoStats.ghostChampion.name) : 'Ninguém'}
+          </div>
+          <div class="text-[10.5px] text-white/65 mt-0.5">
+            ${vacuoStats.ghostChampion ? `${vacuoStats.ghostChampion.count}x (+6h)` : 'Zero +6h'}
+          </div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+          <div class="text-[9.5px] font-bold uppercase tracking-wider text-lime-200">Resposta relâmpago</div>
+          <div class="font-display text-sm font-black text-white mt-1 truncate">
+            ${vacuoStats.fastestReplier ? renderTwemojiHtml(vacuoStats.fastestReplier.name) : '—'}
+          </div>
+          <div class="text-[10.5px] text-white/65 mt-0.5">
+            ${
+              vacuoStats.fastestReplier
+                ? `${vacuoStats.fastestReplier.countUnder1Min}x em ≤1 min`
+                : '—'
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const redFlagsWebHtml = flagsStats.redFlags
+    .map(
+      (f) => `
+        <div class="rounded-2xl bg-rose-500/15 border border-rose-400/25 px-3.5 py-2.5">
+          <div class="font-display text-xs font-black text-rose-200 flex items-center gap-1.5">
+            <span>${renderTwemojiHtml(f.icon)}</span>
+            <span>${escapeHtml(f.title)}</span>
+          </div>
+          <p class="text-[11px] text-white/75 mt-0.5">${renderTwemojiHtml(f.detail)}</p>
+        </div>
+      `
+    )
+    .join('');
+
+  const greenFlagsWebHtml = flagsStats.greenFlags
+    .map(
+      (f) => `
+        <div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/25 px-3.5 py-2.5">
+          <div class="font-display text-xs font-black text-emerald-200 flex items-center gap-1.5">
+            <span>${renderTwemojiHtml(f.icon)}</span>
+            <span>${escapeHtml(f.title)}</span>
+          </div>
+          <p class="text-[11px] text-white/75 mt-0.5">${renderTwemojiHtml(f.detail)}</p>
+        </div>
+      `
+    )
+    .join('');
+
+  const flagsWebHtml = `
+    <div class="rounded-[28px] p-5 bg-white/5 border border-white/15 space-y-3">
+      <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200 block">
+        ${renderTwemojiHtml('🚩')} Red Flags &amp; ${renderTwemojiHtml('🟢')} Green Flags
+      </span>
+      <div class="space-y-2">${redFlagsWebHtml}</div>
+      <div class="space-y-2 pt-1">${greenFlagsWebHtml}</div>
+    </div>
+  `;
+
+  const coupleWebHtml = `
+    <div class="rounded-[28px] p-5 bg-gradient-to-br from-rose-950/80 via-[#2a1220] to-amber-950/50 border border-amber-300/30 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200 flex items-center gap-1.5">
+          ${renderTwemojiHtml('💌')} Modo Presente de Casal
+        </span>
+        <span class="text-[10px] font-bold text-amber-100/70">Desde ${escapeHtml(coupleStats.firstMessageDate)}</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-2xl bg-black/30 border border-amber-200/15 p-2.5">
+          <div class="font-display text-lg font-black text-amber-200">${formatNumber(coupleStats.affectionCounts.euTeAmo)}</div>
+          <div class="text-[9.5px] text-white/70">"Te amo"</div>
+        </div>
+        <div class="rounded-2xl bg-black/30 border border-amber-200/15 p-2.5">
+          <div class="font-display text-lg font-black text-rose-200">${formatNumber(coupleStats.affectionCounts.saudade)}</div>
+          <div class="text-[9.5px] text-white/70">"Saudade"</div>
+        </div>
+        <div class="rounded-2xl bg-black/30 border border-amber-200/15 p-2.5">
+          <div class="font-display text-lg font-black text-amber-100">${formatNumber(coupleStats.affectionCounts.heartEmojis)}</div>
+          <div class="text-[9.5px] text-white/70">Corações</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-center">
+        <div class="rounded-xl bg-white/5 border border-white/10 py-2 px-3 text-[11px] text-white/80">
+          ☀️ <strong>${formatNumber(coupleStats.affectionCounts.bomDia)}</strong> "bom dia"
+        </div>
+        <div class="rounded-xl bg-white/5 border border-white/10 py-2 px-3 text-[11px] text-white/80">
+          🌙 <strong>${formatNumber(coupleStats.affectionCounts.boaNoite)}</strong> "boa noite"
+        </div>
+      </div>
+      <button id="open-presente-btn" type="button" class="w-full rounded-full bg-amber-200 hover:bg-amber-100 text-[#2a1220] font-display font-black text-xs py-2.5 cursor-pointer transition">
+        Abrir pôster Presente de Casal ↑
+      </button>
+    </div>
+  `;
+
   if (webContainer) {
     webContainer.innerHTML = `
     <div class="space-y-4">
@@ -567,6 +708,12 @@ export function renderUnlockedWrapped(
         </p>
         <div class="space-y-3.5">${participantsWebHtml}</div>
       </div>
+
+      ${vacuoWebHtml}
+
+      ${flagsWebHtml}
+
+      ${coupleWebHtml}
 
       <div class="grid grid-cols-2 gap-3">
         <div class="rounded-[26px] p-4 bg-gradient-to-br from-pink-500/35 to-rose-700/30 border border-white/20">
@@ -777,6 +924,127 @@ export function renderUnlockedWrapped(
 
   const cardPadding = showWatermark ? '16px 16px 14px 16px' : '22px 16px 20px 16px';
 
+  // --- MODO PRESENTE DE CASAL (Pôster 9:16 romântico vinho + creme + dourado) ---
+  if (theme === 'presente') {
+    const cleanDedication = String(dedication || '').trim() || 'Obrigado por cada conversa, risada e cuidado desse ano.';
+    const giftAv1 = buildAvatarCircleHtml({
+      photoUrl: photo1DataUrl || (photoDataUrl && !photo2DataUrl ? photoDataUrl : null),
+      name: topSender.name,
+      size: 68,
+      bgGradient: 'linear-gradient(135deg, #f3d5a5 0%, #c89b5b 100%)',
+      borderColor: '#f3d5a5',
+      textColor: '#2a0f18',
+      zIndex: 2,
+    });
+    const giftAv2 = secondSender
+      ? buildAvatarCircleHtml({
+          photoUrl: photo2DataUrl,
+          name: secondSender.name,
+          size: 68,
+          bgGradient: 'linear-gradient(135deg, #f4b6c2 0%, #9d4560 100%)',
+          borderColor: '#fff5eb',
+          textColor: '#ffffff',
+          zIndex: 1,
+          marginLeft: -16,
+        })
+      : '';
+    const giftNames = secondSender
+      ? `${renderTwemojiHtml(getShortFirstName(topSender.name, 14))} &amp; ${renderTwemojiHtml(getShortFirstName(secondSender.name, 14))}`
+      : renderTwemojiHtml(truncateLabel(topSender.name, 22));
+
+    const giftFooterHtml = showWatermark
+      ? `<div style="position:relative;z-index:5;text-align:center;font-family:'Outfit',sans-serif;font-size:10px;font-weight:900;letter-spacing:0.12em;color:#f3d5a5;">${escapeHtml(domain)}</div>`
+      : `<div style="position:relative;z-index:5;text-align:center;font-size:8px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgba(243,213,165,0.72);">NOSSA RETROSPECTIVA • 2026</div>`;
+
+    storyCardContainer.innerHTML = `
+      <div id="story-export-card" style="
+        width: 342px;
+        height: 608px;
+        background: linear-gradient(168deg, #1b0a12 0%, #3a1120 48%, #1c0b13 100%);
+        color: #fff6ec;
+        padding: 22px 20px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-radius: 26px;
+        border: 1.5px solid rgba(243,213,165,0.35);
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        box-sizing: border-box;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+      ">
+        <svg width="342" height="608" viewBox="0 0 342 608" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;pointer-events:none;z-index:0;">
+          <rect x="10" y="10" width="322" height="588" rx="20" stroke="#f3d5a5" stroke-opacity="0.28" stroke-width="1"/>
+          <circle cx="30" cy="40" r="95" fill="#9d4560" opacity="0.22"/>
+          <circle cx="315" cy="540" r="110" fill="#c89b5b" opacity="0.16"/>
+        </svg>
+
+        <div style="position:relative;z-index:5;">
+          <div style="font-size: 7.5px; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase; color: #f3d5a5; line-height: 1.3;">
+            NOSSA HISTÓRIA EM NÚMEROS
+          </div>
+          <div style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 32px; line-height: 1.1; color: #fff6ec; margin-top: 6px;">
+            ${giftNames}
+          </div>
+        </div>
+
+        <div style="position:relative;z-index:5;display:flex;justify-content:center;align-items:center;">
+          ${giftAv1}${giftAv2}
+        </div>
+
+        <div style="position:relative;z-index:5;background:rgba(255,246,236,0.06);border:1px solid rgba(243,213,165,0.28);border-radius:16px;padding:11px 14px 12px 14px;">
+          <div style="font-size:7.5px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#f3d5a5;line-height:1.3;">
+            TUDO COMEÇOU EM
+          </div>
+          <div style="font-family:'Outfit',sans-serif;font-size:21px;font-weight:900;color:#fff6ec;margin-top:2px;line-height:1.2;">
+            ${escapeHtml(coupleStats.firstMessageDate)}
+          </div>
+          <div style="font-size:10px;color:rgba(255,246,236,0.78);margin-top:3px;line-height:1.3;">
+            ${formatNumber(coupleStats.daysSinceStart)} dias • ${formatNumber(stats.totalMessages)} mensagens • ${stats.dateRange.longestStreakDays}d seguidos
+          </div>
+        </div>
+
+        <div style="position:relative;z-index:5;">
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <div style="flex:1;background:rgba(255,246,236,0.07);border:1px solid rgba(243,213,165,0.22);border-radius:14px;padding:9px 8px 11px 8px;">
+              <div style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;color:#f3d5a5;line-height:1.15;">${formatNumber(coupleStats.affectionCounts.euTeAmo)}</div>
+              <div style="font-size:8.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,246,236,0.78);margin-top:2px;line-height:1.25;">"EU TE AMO"</div>
+            </div>
+            <div style="flex:1;background:rgba(255,246,236,0.07);border:1px solid rgba(243,213,165,0.22);border-radius:14px;padding:9px 8px 11px 8px;">
+              <div style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;color:#f7b2c4;line-height:1.15;">${formatNumber(coupleStats.affectionCounts.saudade)}</div>
+              <div style="font-size:8.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,246,236,0.78);margin-top:2px;line-height:1.25;">"SAUDADE"</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <div style="flex:1;background:rgba(255,246,236,0.07);border:1px solid rgba(243,213,165,0.22);border-radius:14px;padding:8px 6px 10px 6px;">
+              <div style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:900;color:#fff6ec;line-height:1.15;">${formatNumber(coupleStats.affectionCounts.bomDia)}</div>
+              <div style="font-size:7.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,246,236,0.72);margin-top:2px;line-height:1.25;">BOM DIA</div>
+            </div>
+            <div style="flex:1;background:rgba(255,246,236,0.07);border:1px solid rgba(243,213,165,0.22);border-radius:14px;padding:8px 6px 10px 6px;">
+              <div style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:900;color:#fff6ec;line-height:1.15;">${formatNumber(coupleStats.affectionCounts.boaNoite)}</div>
+              <div style="font-size:7.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,246,236,0.72);margin-top:2px;line-height:1.25;">BOA NOITE</div>
+            </div>
+            <div style="flex:1;background:rgba(255,246,236,0.07);border:1px solid rgba(243,213,165,0.22);border-radius:14px;padding:8px 6px 10px 6px;">
+              <div style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:900;color:#f7b2c4;line-height:1.15;">${formatNumber(coupleStats.affectionCounts.heartEmojis)}</div>
+              <div style="font-size:7.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,246,236,0.72);margin-top:2px;line-height:1.25;">CORAÇÕES</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:relative;z-index:5;border-top:1px solid rgba(243,213,165,0.25);border-bottom:1px solid rgba(243,213,165,0.25);padding:12px 10px 13px 10px;">
+          <div style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:17px;line-height:1.32;color:#fff6ec;">
+            “${renderTwemojiHtml(truncateLabel(cleanDedication, 110))}”
+          </div>
+        </div>
+
+        ${giftFooterHtml}
+      </div>
+    `;
+    return;
+  }
+
   // --- CARD FINAL 9:16 (342x608px) ---
   storyCardContainer.innerHTML = `
     <div id="story-export-card" style="
@@ -969,7 +1237,7 @@ export async function exportStoryCardAsPng(cardElement) {
       styleFix.textContent = `
         #story-export-card img.emoji {
           display: inline-block !important;
-          vertical-align: -0.12em !important;
+          vertical-align: -0.14em !important;
         }
         #story-export-card * {
           box-sizing: border-box !important;

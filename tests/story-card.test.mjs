@@ -63,6 +63,23 @@ test('renderUnlockedWrapped builds 9:16 card with themes, rotated ribbons, and M
   assert.doesNotMatch(storyCardContainer.innerHTML, /MEUZAPWRAPPED\.COM/);
   assert.match(storyCardContainer.innerHTML, /EDIÇÃO ESPECIAL 2026/);
 
+  // Modo Presente de Casal com dedicatória e sem marca
+  renderUnlockedWrapped(stats, {
+    webContainer,
+    storyCardContainer,
+    theme: 'presente',
+    showWatermark: false,
+    dedication: 'Feliz 2026, meu amor!',
+  });
+  assert.match(storyCardContainer.innerHTML, /NOSSA HISTÓRIA EM NÚMEROS/);
+  assert.match(storyCardContainer.innerHTML, /TUDO COMEÇOU EM/);
+  assert.match(storyCardContainer.innerHTML, /Feliz 2026, meu amor!/);
+  assert.doesNotMatch(storyCardContainer.innerHTML, /MEUZAPWRAPPED\.COM/);
+  assert.match(webContainer.innerHTML, /Detector de Vácuo/);
+  assert.match(webContainer.innerHTML, /Red Flags/);
+  assert.match(webContainer.innerHTML, /Green Flags/);
+  assert.match(webContainer.innerHTML, /Modo Presente de Casal/);
+
   // Avatares duplos com iniciais automáticas quando não há fotos enviadas
   renderUnlockedWrapped(stats, { webContainer, storyCardContainer, theme: 'coral' });
   assert.match(storyCardContainer.innerHTML, /<svg/);

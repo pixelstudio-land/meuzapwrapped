@@ -17,6 +17,7 @@ const state = {
   cardTheme: 'coral',
   cardPhoto1DataUrl: null,
   cardPhoto2DataUrl: null,
+  dedication: '',
   isDevLocalhost:
     window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1',
 };
@@ -77,6 +78,8 @@ const els = {
   cardPhotoInput2: document.getElementById('card-photo-input-2'),
   cardPhotoLabel2: document.getElementById('card-photo-label-2'),
   removeCardPhotoBtn: document.getElementById('remove-card-photo-btn'),
+  dedicationWrap: document.getElementById('dedication-wrap'),
+  dedicationInput: document.getElementById('dedication-input'),
   downloadStoryBtn: document.getElementById('download-story-btn'),
   unlockedResetBtn: document.getElementById('unlocked-reset-btn'),
 };
@@ -250,6 +253,9 @@ function updatePhotoButtonsUi() {
 function renderCurrentWrapped() {
   if (!state.stats) return;
   updatePhotoButtonsUi();
+  if (els.dedicationWrap) {
+    els.dedicationWrap.classList.toggle('hidden', state.cardTheme !== 'presente');
+  }
   if (els.teaserStoryPreviewWrapper) els.teaserStoryPreviewWrapper.innerHTML = '';
   renderUnlockedWrapped(state.stats, {
     webContainer: els.unlockedMetricsGrid,
@@ -258,6 +264,17 @@ function renderCurrentWrapped() {
     photo1DataUrl: state.cardPhoto1DataUrl,
     photo2DataUrl: state.cardPhoto2DataUrl,
     showWatermark: false,
+    dedication: state.dedication,
+  });
+
+  const openPresenteBtn = document.getElementById('open-presente-btn');
+  openPresenteBtn?.addEventListener('click', () => {
+    state.cardTheme = 'presente';
+    els.themeButtons.forEach((b) => {
+      b.classList.toggle('theme-pill-active', b.dataset.cardTheme === 'presente');
+    });
+    renderCurrentWrapped();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
 
@@ -382,7 +399,14 @@ function resetApp() {
   state.paymentId = null;
   state.cardPhoto1DataUrl = null;
   state.cardPhoto2DataUrl = null;
+  state.dedication = '';
+  state.cardTheme = 'coral';
   els.fileInput.value = '';
+  if (els.dedicationInput) els.dedicationInput.value = '';
+  if (els.dedicationWrap) els.dedicationWrap.classList.add('hidden');
+  els.themeButtons.forEach((b) => {
+    b.classList.toggle('theme-pill-active', b.dataset.cardTheme === 'coral');
+  });
   if (els.teaserStoryPreviewWrapper) els.teaserStoryPreviewWrapper.innerHTML = '';
   if (els.storyPreviewWrapper) els.storyPreviewWrapper.innerHTML = '';
   if (els.unlockedMetricsGrid) els.unlockedMetricsGrid.innerHTML = '';
@@ -548,6 +572,13 @@ function bindEvents() {
       });
       renderCurrentWrapped();
     });
+  });
+
+  els.dedicationInput?.addEventListener('input', (e) => {
+    state.dedication = e.target.value || '';
+    if (state.cardTheme === 'presente') {
+      renderCurrentWrapped();
+    }
   });
 
   els.cardPhotoInput1?.addEventListener('change', async (e) => {
